@@ -3,6 +3,7 @@
 
 import type { Config } from "./config.ts";
 import { FULL_REF_RE, SHORT_REF_RE, URL_REF_RE, type Fix, type Issue, type Parsed } from "./parse.ts";
+import { refKey, type RefKey } from "./tickets.ts";
 
 export type Target =
   | { kind: "github"; repo: string; number: number; type: "issue" | "pull" | null } // type is known only from URLs
@@ -115,6 +116,24 @@ export function resolveAll(parsed: Parsed, config: Config): Resolution {
   }
 
   return { refs, totals, issues };
+}
+
+/**
+ * The GitHub refs the file mentions, directly or through aliases: `recent`
+ * ones are used on a day from `since` (YYYY-MM-DD) on, `old` ones only before.
+ */
+export function githubRefsSince(parsed: Parsed, resolution: Resolution, since: string): { recent: RefKey[]; old: RefKey[] } {
+  const recent = new Map<string, RefKey>();
+  const old = new Map<string, RefKey>();
+  for (const pl of parsed.lines) {
+    if (pl.kind !== "entry") continue;
+    const into = pl.entry.date === null || pl.entry.date >= since ? recent : old;
+    for (const r of resolution.refs.get(pl.entry.line) ?? []) {
+      for (const t of r.targets) if (t.kind === "github") into.set(refKey(t), { repo: t.repo, number: t.number });
+    }
+  }
+  for (const k of recent.keys()) old.delete(k);
+  return { recent: [...recent.values()], old: [...old.values()] };
 }
 
 /** The issue or PR on GitHub. GitHub sends /issues/N on to /pull/N when N is a PR. */

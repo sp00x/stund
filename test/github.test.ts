@@ -89,3 +89,15 @@ test("looks up PRs and the tickets they close, then answers from the cache", asy
   await again.load();
   assert.equal((await again.lookup([{ repo: "O/BE", number: 4188 }], 60_000)).length, 3);
 });
+
+test("with no max age, cached answers are used however old", async () => {
+  const { graphql, calls } = fakeGithub({ "o/t#1": issue("One", []) });
+  const file = path.join(await mkdtemp(path.join(tmpdir(), "hours-")), "cache.json");
+  const gh = new Github(file, graphql);
+  await gh.lookup([{ repo: "o/t", number: 1 }], Infinity);
+  assert.equal(calls.length, 1);
+  await gh.lookup([{ repo: "o/t", number: 1 }], Infinity);
+  assert.equal(calls.length, 1);
+  await gh.lookup([{ repo: "o/t", number: 1 }], 0);
+  assert.equal(calls.length, 2);
+});

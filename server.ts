@@ -204,19 +204,24 @@ async function put(name: FileName, req: IncomingMessage, res: ServerResponse) {
   });
 }
 
-// Looks up {refs: [{repo, number}], refresh?} on GitHub, from the cache where it's fresh.
+// Looks up {refs: [{repo, number}], old?: [...], refresh?} on GitHub. `refs`
+// come from the cache while it's under an hour old; `old` ones whenever cached.
 async function githubLookup(req: IncomingMessage, res: ServerResponse) {
   if (!fromPage(req)) return send(res, 403, "Forbidden");
   const body = JSON.parse(await readBody(req));
   const refs = Array.isArray(body.refs) ? body.refs : null;
+  const old = body.old === undefined ? [] : Array.isArray(body.old) ? body.old : null;
   const valid = (r: any) =>
     typeof r?.repo === "string" && /^[\w.-]+\/[\w.-]+$/.test(r.repo) && Number.isInteger(r.number) && r.number > 0;
-  if (!refs || refs.length > 1000 || !refs.every(valid)) return send(res, 400, "Expected refs: [{repo, number}]");
+  if (!refs || !old || refs.length + old.length > 5000 || ![...refs, ...old].every(valid)) {
+    return send(res, 400, "Expected refs: [{repo, number}]");
+  }
+  const clean = (list: any[]) => list.map((r) => ({ repo: r.repo as string, number: r.number as number }));
   try {
-    const info = await github.lookup(
-      refs.map((r: any) => ({ repo: r.repo, number: r.number })),
-      body.refresh ? 0 : GITHUB_MAX_AGE,
-    );
+    const info = [
+      ...(await github.lookup(clean(old), Infinity)),
+      ...(await github.lookup(clean(refs), body.refresh ? 0 : GITHUB_MAX_AGE)),
+    ];
     json(res, 200, { info });
   } catch (err) {
     json(res, 502, { error: (err as Error).message });

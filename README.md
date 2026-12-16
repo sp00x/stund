@@ -41,7 +41,7 @@ Autocomplete offers aliases, refs used before, work and non-work words, and repo
 
 Hovering over a ref or alias shows what it points at, with links that open the issue or PR on GitHub in a new tab. For an issue it shows the title, state, labels and whether its time is reported. For a PR it shows the same for each ticket the PR closes. Refs GitHub doesn't know get a squiggle, and so do PRs that close no ticket.
 
-GitHub is asked through the `gh` CLI, so `gh auth login` must have been run. Answers are kept in `cache.json` (or `CACHE_FILE`) and asked again once they're an hour old. A PR's tickets are the issues GitHub lists as closed by it, plus any "Closes …", "Fixes …" or "Resolves …" refs in its description. The description matters for PRs into branches other than the default one, where GitHub doesn't list them.
+GitHub is asked through the `gh` CLI, so `gh auth login` must have been run. Answers are kept in `cache.json` (or `CACHE_FILE`). Refs used in the last month are asked again once their answer is an hour old; older ones are looked up once and then answered from the cache. A PR's tickets are the issues GitHub lists as closed by it, plus any "Closes …", "Fixes …" or "Resolves …" refs in its description. The description matters for PRs into branches other than the default one, where GitHub doesn't list them.
 
 ## Config
 
