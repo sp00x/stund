@@ -1,0 +1,67 @@
+# Hours
+
+A text file of hours, with a local web page to edit it and its config. The page saves as you type.
+
+```
+npm install
+npm start          # http://localhost:4317
+npm run dev        # same, and rebuilds the page when its code changes (reload the tab)
+npm test           # parser tests
+npm run check      # type check
+```
+
+`HOURS_FILE=/path/to/hours.txt`, `CONFIG_FILE=/path/to/config.toml` and `PORT=4317` override the defaults. Missing files are created: the hours file with today's date, the config with defaults. Before the first save each day, the previous version of each file is copied to `backups/` (e.g. `backups/hours-2026-12-16.txt`), keeping the last 30.
+
+⌘E (Ctrl+E) switches between the two files.
+
+## Format
+
+```
+2026-12-16
+
+0800-0945 #1234: implemented upload retry ✓
+0945-1000 slack
+60 be#4043 fe#512: review and fixes
+1100-1130 lunch
+```
+
+- A `YYYY-MM-DD` line starts a day.
+- An entry starts with a time range (`0800-0945`, `800-945` or `08:00-09:45`) or a number of minutes (`60`).
+- Then projects, then a comment. The first word is always a project. Each following word is a project too if it looks like a ref (`#123`, `be#123`, a GitHub URL) or is a known alias, work word or non-work word. The comment is everything from the first word that isn't, or after a colon: `m3 ticket follow-up` is project `m3` and comment "ticket follow-up".
+- A trailing `✓` marks an entry as reported. The reporting step adds it.
+- A range without an end, like `1230-`, is running if the date is today: it counts until now and isn't final. On other days it's an error.
+- Lines starting with `#` are notes, shown grey and ignored.
+
+The page shows a duration on each entry. Each date line shows the day's work and other (non-work) time and its time span. When a line has several projects, its time is split evenly between them. The page flags lines it can't read, overlapping ranges, gaps between ranges and unknown projects.
+
+Autocomplete offers aliases, refs used before, work and non-work words, and repo prefixes, for the project words only. At the start of a line, or after the dash, it offers the current time. Quick fixes on the squiggles:
+- An unknown project can be added as an alias, a work word or a non-work word.
+- An unknown prefix can be added to the config.
+- A running entry can be ended now.
+
+Hovering over a ref or alias shows what it points at, with a link that opens the issue or PR on GitHub in a new tab.
+
+## Config
+
+`config.toml`, edited in the page or anywhere else:
+
+- **`[prefixes]`**: which repo `be#123` means. `"#"` is the repo for a bare `#123`.
+- **`[aliases]`**: short names for one ref or a list of refs.
+- **`[work]` `words`**: work that isn't a ticket or PR, like meetings. Counted as work, never reported.
+- **`[nonwork]` `words`**: projects that count as other time and are never reported.
+- **`[report]`**: the labels that make a ticket reportable, the rounding in minutes, and the decimals in `/time`.
+
+A ref is `#123`, `be#123`, `owner/repo#123` or a GitHub issue or PR URL. Aliases and words are case-insensitive. If the TOML can't be read, the page keeps using the last good config and marks the tab.
+
+## Plan
+
+1. **Editor** (done): autosave, reloads when the file changes on disk, durations, day totals, gaps and overlaps.
+2. **Config** (done): `config.toml` with repo prefixes, aliases, non-work words and report labels. Autocomplete, squiggles for unknown names and quick fixes. Also notes and running entries.
+3. **GitHub lookups** through `gh`, cached in `cache.json`. A number is an issue or a PR, and GitHub says which. A PR counts toward the tickets its description closes ("Closes 7Mountains/7m-tickets#123"). Hover shows the title, labels and whether the entry gets reported.
+4. **Reporting**, started by hand:
+   - Posts `/time <hours> <yyyy-mm-dd>` on the ticket, never on the PR, for tickets that have a report label. There is one comment per ticket per day, summing that day's entries.
+   - A line's time is split evenly across its refs, and a PR's share evenly across the tickets it closes.
+   - The day total is rounded to 5 minutes and written as decimal hours with 2 decimals.
+   - Skips running entries, since they aren't final.
+   - Shows a preview first. After posting, marks the lines with `✓` and keeps the comment IDs in `reported.json`.
+   - Time added later to a reported ticket and day updates that day's comment.

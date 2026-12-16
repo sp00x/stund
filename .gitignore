@@ -1,0 +1,8 @@
+node_modules/
+dist/
+
+# Personal data, not code
+hours.txt
+config.toml
+backups/
+*.tmp

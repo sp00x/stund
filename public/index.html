@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hours</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <button id="tab-hours" class="tab" aria-pressed="true">hours.txt</button>
+        <button id="tab-config" class="tab" aria-pressed="false">config.toml</button>
+        <span class="hint">⌘E switches</span>
+      </nav>
+      <span id="status"></span>
+    </header>
+    <div id="conflict" hidden>
+      <span id="conflict-text"></span>
+      <button id="use-disk">Use the disk version</button>
+      <button id="keep-mine">Keep mine</button>
+    </div>
+    <main>
+      <div id="hours-editor" class="editor"></div>
+      <div id="config-editor" class="editor" hidden></div>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

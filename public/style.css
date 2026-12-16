@@ -1,0 +1,145 @@
+:root {
+  color-scheme: light dark;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --bg: #fbfaf8;
+  --fg: #1f2328;
+  --muted: #646a72;
+  --faint: #9da2a8;
+  --border: #e6e3dc;
+  --active: #f2f0ea;
+  --selection: #d5e2f3;
+  --accent: #b4532a;
+  --time: #2c6a98;
+  --ref: #7546a8;
+  --work: #23767a;
+  --ok: #2b7a4b;
+  --warn: #b7791f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17181a;
+    --fg: #e3e3e0;
+    --muted: #9a9ea4;
+    --faint: #6a6e74;
+    --border: #2b2d30;
+    --active: #1f2023;
+    --selection: #2c3e57;
+    --accent: #e08a5f;
+    --time: #78b0dc;
+    --ref: #b99be0;
+    --work: #5fc2c4;
+    --ok: #6cc08e;
+    --warn: #e0b060;
+  }
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.55rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+nav {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  margin-left: -0.5rem;
+}
+
+.tab {
+  font: inherit;
+  font-family: var(--mono);
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-radius: 4px;
+  padding: 0.15rem 0.5rem;
+  cursor: pointer;
+}
+
+.tab[aria-pressed="true"] {
+  color: var(--fg);
+  background: var(--active);
+}
+
+.tab.problem::after {
+  content: " •";
+  color: var(--accent);
+}
+
+.hint {
+  margin-left: 0.75rem;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+#status.conflict,
+#status.offline {
+  color: var(--accent);
+}
+
+#conflict {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1.25rem;
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+#conflict[hidden] {
+  display: none;
+}
+
+#conflict span {
+  flex: 1;
+}
+
+#conflict button {
+  font: inherit;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+}
+
+main {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.editor {
+  height: 100%;
+}
+
+.editor[hidden] {
+  display: none;
+}
