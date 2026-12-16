@@ -3,6 +3,11 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
 
+  /* The editors' text. Change it and reload the page: no restart needed.
+     Narrow views (side bar) use --text-size-narrow. */
+  --text-size: 13px;
+  --text-size-narrow: 11px;
+
   --bg: #fbfaf8;
   --fg: #1f2328;
   --muted: #646a72;
@@ -361,6 +366,10 @@ main {
 /* ---- narrow, as in a side bar ---- */
 
 @media (max-width: 560px) {
+  :root {
+    --text-size: var(--text-size-narrow);
+  }
+
   header {
     gap: 0.5rem;
     padding: 0.45rem 0.75rem;

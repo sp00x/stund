@@ -33,7 +33,7 @@ const tooltip = {
 };
 
 const theme = EditorView.theme({
-  "&": { height: "100%", fontSize: "15px", color: "var(--fg)", backgroundColor: "var(--bg)" },
+  "&": { height: "100%", fontSize: "var(--text-size)", color: "var(--fg)", backgroundColor: "var(--bg)" },
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": { fontFamily: "var(--mono)", lineHeight: "1.65" },
   ".cm-content": { padding: "1rem 0 40vh", caretColor: "var(--fg)" },
@@ -59,7 +59,6 @@ const theme = EditorView.theme({
   ".cm-diagnostic": { padding: "4px 8px" },
   // Narrow, as in a side bar. (CodeMirror shows gutters with !important.)
   "@media (max-width: 560px)": {
-    ".cm-scroller": { fontSize: "14px" },
     ".cm-lineNumbers": { display: "none !important" },
     ".cm-line": { paddingRight: "0.6rem" },
     ".cm-content": { paddingTop: "0.6rem" },
