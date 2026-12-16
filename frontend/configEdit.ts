@@ -1,6 +1,6 @@
 // Small text edits to config.toml that keep its comments and layout.
 
-import { tableName } from "../config.ts";
+import { tableName } from "../shared/config.ts";
 
 export interface TextEdit {
   from: number;

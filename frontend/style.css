@@ -357,3 +357,29 @@ main {
 #report-summary.r-error {
   color: var(--accent);
 }
+
+/* ---- narrow, as in a side bar ---- */
+
+@media (max-width: 560px) {
+  header {
+    gap: 0.5rem;
+    padding: 0.45rem 0.75rem;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .right {
+    gap: 0.4rem;
+  }
+
+  .r-head,
+  .r-foot {
+    padding: 0.7rem 0.8rem;
+  }
+
+  #report-body {
+    padding: 0.2rem 0.8rem 0.7rem;
+  }
+}

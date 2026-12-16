@@ -8,6 +8,7 @@ npm start          # http://localhost:4317
 npm run dev        # same, and rebuilds the page when its code changes (reload the tab)
 npm test           # tests
 npm run check      # type check
+npm run vscode     # build the VS Code extension: vscode/hours.vsix
 ```
 
 `HOURS_FILE=/path/to/hours.txt`, `CONFIG_FILE=/path/to/config.toml` and `PORT=4317` override the defaults. Missing files are created: the hours file with today's date, the config with defaults. Before the first save each day, the previous version of each file is copied to `backups/` (e.g. `backups/hours-2026-12-16.txt`), keeping the last 30.
@@ -58,6 +59,22 @@ GitHub is asked through the `gh` CLI, so `gh auth login` must have been run. Ans
 
 `REPORT_DRY_RUN=1 npm start` pretends: it logs what it would post in the terminal and keeps track in `reported.dry-run.json`, so the real record is untouched.
 
+## In VS Code
+
+The extension in `vscode/` shows the page in a side bar view, with an Hours icon in the activity bar. To install it, or update it after changing it:
+
+```
+npm run vscode
+code --install-extension vscode/hours.vsix
+```
+
+Then reload the VS Code window.
+
+- The view shows the page from the server, as a browser does, so the server must be running. When it isn't, the view offers to start it in a terminal. To start it, the view runs `npm start` in this folder, or in the `hours.folder` setting. `hours.url` says where the server is.
+- Changes to the page need only a server restart, not a new extension.
+- Links open in your browser. VS Code shortcuts the page doesn't use itself, like ⌘P and ⌘B, still reach VS Code.
+- For more room, drag the view to the secondary side bar or the bottom panel. Below 560px wide, the page hides line numbers and puts each day's totals on a row of their own.
+
 ## Config
 
 `config.toml`, edited in the page or anywhere else:
@@ -69,6 +86,14 @@ GitHub is asked through the `gh` CLI, so `gh auth login` must have been run. Ans
 - **`[report]`**: the labels that make a ticket reportable, the rounding in minutes, and the decimals in `/time`. In labels, `*` matches anything, so `"wp:*"` is every label starting with `wp:`.
 
 A ref is `#123`, `be#123`, `owner/repo#123` or a GitHub issue or PR URL. Aliases and words are case-insensitive. If the TOML can't be read, the page keeps using the last good config and marks the tab.
+
+## Layout
+
+- `shared/`: the parser, config, refs and report planning. Used by both the server and the page.
+- `server/`: the local server (`main.ts`), GitHub lookups and posting comments.
+- `frontend/`: the page: editors, sync, the report dialog, HTML and CSS.
+- `vscode/`: the VS Code extension. It has its own `package.json` because VS Code requires one.
+- `test/`: tests for `shared/` and `server/`.
 
 ## Plan
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parse, parseClock, formatMinutes, type Line } from "../src/parse.ts";
+import { parse, parseClock, formatMinutes, type Line } from "../shared/parse.ts";
 
 const entry = (line: Line) => {
   assert.equal(line.kind, "entry");

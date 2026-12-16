@@ -2,10 +2,10 @@
 // or delete, sends the ones you leave ticked, and marks reported lines ✓.
 
 import type { EditorView } from "@codemirror/view";
-import { MARK, formatMinutes, weekday } from "../parse.ts";
-import { githubUrl } from "../refs.ts";
-import { timeComment, type Plan, type PlanItem } from "../report.ts";
-import { shortRef } from "../tickets.ts";
+import { MARK, formatMinutes, weekday } from "../shared/parse.ts";
+import { githubUrl } from "../shared/refs.ts";
+import { timeComment, type Plan, type PlanItem } from "../shared/report.ts";
+import { shortRef } from "../shared/tickets.ts";
 
 type PlanResponse = Plan & { dryRun: boolean };
 interface Result {

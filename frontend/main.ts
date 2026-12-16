@@ -1,6 +1,6 @@
 import { EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
-import { emptyConfig, readConfig, type Config } from "../config.ts";
+import { emptyConfig, readConfig, type Config } from "../shared/config.ts";
 import { addListItem, addTableLine, tomlKey, type TextEdit } from "./configEdit.ts";
 import { configEditor } from "./configEditor.ts";
 import { hours, type HoursActions } from "./hours.ts";
@@ -184,6 +184,32 @@ addEventListener(
   },
   { capture: true },
 );
+
+// ---- inside VS Code ----
+
+// The VS Code view shows this page in a frame. There, links can't open new
+// windows, and VS Code doesn't see keys pressed here: hand both to the view.
+if (window.parent !== window) {
+  document.addEventListener(
+    "click",
+    (e) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target !== "_blank") return;
+      e.preventDefault();
+      parent.postMessage({ type: "hours:open", url: a.href }, "*");
+    },
+    { capture: true },
+  );
+  // Shortcuts the page doesn't use, like ⌘P or ⌘B. Not copy, paste, cut, select all or undo.
+  addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || !(e.metaKey || e.ctrlKey) || /^([acvxyz]|Meta|Control|Shift|Alt)$/i.test(e.key)) return;
+    const { key, code, shiftKey, altKey, ctrlKey, metaKey, repeat } = e;
+    parent.postMessage({ type: "hours:key", init: { key, code, shiftKey, altKey, ctrlKey, metaKey, repeat }, keyCode: e.keyCode }, "*");
+  });
+  addEventListener("message", (e) => {
+    if (e.source === parent && e.data?.type === "hours:focus" && !document.querySelector("dialog[open]")) views[active].focus();
+  });
+}
 
 $("use-disk").addEventListener("click", () => conflicted?.useDisk());
 $("keep-mine").addEventListener("click", () => conflicted?.keepMine());

@@ -1,0 +1,8 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    // The extension is CommonJS: VS Code loads it with require.
+    "verbatimModuleSyntax": false
+  },
+  "include": ["src"]
+}

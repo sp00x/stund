@@ -56,6 +56,13 @@ const theme = EditorView.theme({
   ".cm-completionDetail": { marginLeft: "2ch", fontStyle: "normal", color: "var(--muted)", fontFamily: "var(--sans)", fontSize: "12px" },
   ".cm-completionMatchedText": { textDecoration: "none", fontWeight: "600" },
   ".cm-diagnostic": { padding: "4px 8px" },
+  // Narrow, as in a side bar. (CodeMirror shows gutters with !important.)
+  "@media (max-width: 560px)": {
+    ".cm-scroller": { fontSize: "14px" },
+    ".cm-lineNumbers": { display: "none !important" },
+    ".cm-line": { paddingRight: "0.6rem" },
+    ".cm-content": { paddingTop: "0.6rem" },
+  },
   ".cm-diagnosticAction": {
     backgroundColor: "var(--time)",
     color: "var(--bg)",

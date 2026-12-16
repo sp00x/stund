@@ -6,10 +6,10 @@ import type { Extension, Range } from "@codemirror/state";
 import { Decoration, EditorView, ViewPlugin, hoverTooltip, type DecorationSet, type ViewUpdate } from "@codemirror/view";
 import { linter, type Action, type Diagnostic } from "@codemirror/lint";
 import { autocompletion } from "@codemirror/autocomplete";
-import type { Config } from "../config.ts";
-import { formatClock, formatMinutes, localDate, minutesNow, weekday, type Day, type Fix, type Issue } from "../parse.ts";
-import { formatTarget, githubUrl, isNonwork, isWorkWord, type Target } from "../refs.ts";
-import { refKey, reportLabel, shortRef, type GithubInfo, type RefKey } from "../tickets.ts";
+import type { Config } from "../shared/config.ts";
+import { formatClock, formatMinutes, localDate, minutesNow, weekday, type Day, type Fix, type Issue } from "../shared/parse.ts";
+import { formatTarget, githubUrl, isNonwork, isWorkWord, type Target } from "../shared/refs.ts";
+import { refKey, reportLabel, shortRef, type GithubInfo, type RefKey } from "../shared/tickets.ts";
 import { hoursCompletions } from "./complete.ts";
 import { githubLookups } from "./github.ts";
 import { buildModel, model, tick, type Model } from "./model.ts";
@@ -43,7 +43,11 @@ function dayLabel(day: Day, m: Model): string {
   if (day.first !== null && day.last !== null) {
     parts.push(`${formatClock(day.first)}–${day.open ? "now" : formatClock(day.last)}`);
   }
-  return parts.filter(Boolean).join("  ·  ");
+  // Each part stays whole when a narrow view wraps the label.
+  return parts
+    .filter(Boolean)
+    .map((p) => p.replace(/ /g, "\u00a0").replace("–", "\u2060–\u2060"))
+    .join("  ·  ");
 }
 
 function decorate(view: EditorView): DecorationSet {
@@ -315,6 +319,8 @@ const look = EditorView.theme({
     pointerEvents: "none",
     userSelect: "none",
   },
+  // A total that doesn't fit beside the text drops below it, inside its own line.
+  ".cm-line[data-dur], .h-day": { display: "flow-root" },
   ".cm-line[data-dur]::after": { content: "attr(data-dur)", color: "var(--faint)" },
   ".h-running.cm-line[data-dur]::after": { color: "var(--accent)" },
   ".h-day": { fontWeight: "600" },
@@ -338,6 +344,10 @@ const look = EditorView.theme({
   ".h-hover a": { color: "var(--ref)", textDecoration: "none", fontFamily: "var(--mono)" },
   ".h-hover a:hover": { textDecoration: "underline" },
   ".h-hover a::after": { content: '" ↗"', color: "var(--faint)" },
+  // Narrow, as in a side bar: the day's totals go on a row of their own.
+  "@media (max-width: 560px)": {
+    ".h-day::after": { float: "none", display: "block", paddingLeft: "0", fontSize: "12px", lineHeight: "1.5" },
+  },
 });
 
 export function hours(config: Config, actions: HoursActions): Extension {

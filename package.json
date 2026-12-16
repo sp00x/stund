@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.ts",
-    "dev": "node --watch server.ts --dev",
+    "start": "node server/main.ts",
+    "dev": "node --watch server/main.ts --dev",
     "test": "node --test \"test/*.test.ts\"",
-    "check": "tsc"
+    "check": "tsc && tsc -p vscode",
+    "vscode": "node vscode/build.mts"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -22,6 +23,8 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/vscode": "~1.95.0",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2"
   }

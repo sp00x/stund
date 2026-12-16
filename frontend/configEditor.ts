@@ -5,7 +5,7 @@ import { HighlightStyle, StreamLanguage, syntaxHighlighting } from "@codemirror/
 import { toml } from "@codemirror/legacy-modes/mode/toml";
 import { tags } from "@lezer/highlight";
 import { linter, type Diagnostic } from "@codemirror/lint";
-import { readConfig } from "../config.ts";
+import { readConfig } from "../shared/config.ts";
 
 const style = HighlightStyle.define([
   { tag: tags.comment, color: "var(--faint)" },

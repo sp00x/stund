@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_CONFIG_TEXT, readConfig } from "../src/config.ts";
+import { DEFAULT_CONFIG_TEXT, readConfig } from "../shared/config.ts";
 
 test("the default config reads cleanly", () => {
   const { config, problems } = readConfig(DEFAULT_CONFIG_TEXT);

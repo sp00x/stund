@@ -12,5 +12,5 @@
     "erasableSyntaxOnly": true,
     "skipLibCheck": true
   },
-  "include": ["server.ts", "src", "test"]
+  "include": ["shared", "server", "frontend", "test"]
 }

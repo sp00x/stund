@@ -1,0 +1,81 @@
+{
+  "name": "hours",
+  "displayName": "Hours",
+  "description": "The hours page in a VS Code side bar view.",
+  "publisher": "local",
+  "version": "0.0.1",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "hours",
+          "title": "Hours",
+          "icon": "media/hours.svg"
+        }
+      ]
+    },
+    "views": {
+      "hours": [
+        {
+          "type": "webview",
+          "id": "hours.page",
+          "name": "Hours"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "hours.reload",
+        "title": "Reload",
+        "category": "Hours",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "hours.openInBrowser",
+        "title": "Open in Browser",
+        "category": "Hours",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "hours.startServer",
+        "title": "Start Server",
+        "category": "Hours"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "hours.reload",
+          "when": "view == hours.page",
+          "group": "navigation"
+        },
+        {
+          "command": "hours.openInBrowser",
+          "when": "view == hours.page",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Hours",
+      "properties": {
+        "hours.url": {
+          "type": "string",
+          "default": "http://localhost:4317",
+          "description": "Where the hours server runs."
+        },
+        "hours.folder": {
+          "type": "string",
+          "default": "",
+          "description": "The hours repo, where Start Server runs npm start. Empty means the folder the extension was built from."
+        }
+      }
+    }
+  }
+}

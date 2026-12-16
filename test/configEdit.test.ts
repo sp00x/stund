@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_CONFIG_TEXT } from "../src/config.ts";
-import { addListItem, addTableLine, tomlKey, type TextEdit } from "../src/client/configEdit.ts";
+import { DEFAULT_CONFIG_TEXT } from "../shared/config.ts";
+import { addListItem, addTableLine, tomlKey, type TextEdit } from "../frontend/configEdit.ts";
 
 const apply = (text: string, e: TextEdit) => text.slice(0, e.from) + e.insert + text.slice(e.from);
 

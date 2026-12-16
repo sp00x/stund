@@ -17,12 +17,12 @@ import { existsSync, watch } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import * as esbuild from "esbuild";
-import { localDate } from "./src/parse.ts";
-import { DEFAULT_CONFIG_TEXT } from "./src/config.ts";
-import { Github } from "./src/github.ts";
-import { Reporter, dryRunComments, ghComments } from "./src/reporter.ts";
+import { localDate } from "../shared/parse.ts";
+import { DEFAULT_CONFIG_TEXT } from "../shared/config.ts";
+import { Github } from "./github.ts";
+import { Reporter, dryRunComments, ghComments } from "./reporter.ts";
 
-const ROOT = import.meta.dirname;
+const ROOT = path.resolve(import.meta.dirname, ".."); // the repo: data files live here by default
 const PORT = Number(process.env.PORT ?? 4317);
 const DEV = process.argv.includes("--dev");
 const KEEP_BACKUPS = 30;
@@ -147,7 +147,7 @@ for (const dir of new Set(Object.values(FILES).map((f) => path.dirname(f.path)))
 // ---- the page's code ----
 
 const build: esbuild.BuildOptions = {
-  entryPoints: [path.join(ROOT, "src/client/main.ts")],
+  entryPoints: [path.join(ROOT, "frontend/main.ts")],
   outfile: path.join(ROOT, "dist/app.js"),
   bundle: true,
   format: "esm",
@@ -159,8 +159,8 @@ if (DEV) await (await esbuild.context(build)).watch();
 else await esbuild.build(build);
 
 const STATIC: Record<string, [file: string, type: string]> = {
-  "/": ["public/index.html", "text/html; charset=utf-8"],
-  "/style.css": ["public/style.css", "text/css; charset=utf-8"],
+  "/": ["frontend/index.html", "text/html; charset=utf-8"],
+  "/style.css": ["frontend/style.css", "text/css; charset=utf-8"],
   "/app.js": ["dist/app.js", "text/javascript; charset=utf-8"],
   "/app.js.map": ["dist/app.js.map", "application/json"],
 };

@@ -3,7 +3,7 @@
 
 import { execFile } from "node:child_process";
 import { readFile, rename, writeFile } from "node:fs/promises";
-import { NOT_FOUND, refKey, type GithubInfo, type RefKey } from "./tickets.ts";
+import { NOT_FOUND, refKey, type GithubInfo, type RefKey } from "../shared/tickets.ts";
 
 export type GraphQL = (
   query: string,

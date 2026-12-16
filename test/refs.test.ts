@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_CONFIG_TEXT, readConfig } from "../src/config.ts";
-import { parse } from "../src/parse.ts";
-import { githubRefsSince, isKnownWord, resolveAll, resolveRef } from "../src/refs.ts";
+import { DEFAULT_CONFIG_TEXT, readConfig } from "../shared/config.ts";
+import { parse } from "../shared/parse.ts";
+import { githubRefsSince, isKnownWord, resolveAll, resolveRef } from "../shared/refs.ts";
 
 const config = readConfig(
   DEFAULT_CONFIG_TEXT.replace("[aliases]\n", '[aliases]\nupload = "be#512"\n').replace("[work]\nwords = []", '[work]\nwords = ["møte"]'),

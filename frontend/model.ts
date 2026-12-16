@@ -3,10 +3,10 @@
 // or the config changes, and each minute for running entries.
 
 import { StateEffect, StateField } from "@codemirror/state";
-import type { Config } from "../config.ts";
-import { parse, type Parsed } from "../parse.ts";
-import { isKnownWord, resolveAll, type Resolution } from "../refs.ts";
-import type { GithubInfo } from "../tickets.ts";
+import type { Config } from "../shared/config.ts";
+import { parse, type Parsed } from "../shared/parse.ts";
+import { isKnownWord, resolveAll, type Resolution } from "../shared/refs.ts";
+import type { GithubInfo } from "../shared/tickets.ts";
 
 export interface GithubState {
   info: Map<string, GithubInfo>; // by refKey

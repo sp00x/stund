@@ -2,8 +2,8 @@
 // (aliases, refs used before, work and non-work words, repo prefixes).
 
 import type { Completion, CompletionContext, CompletionResult } from "@codemirror/autocomplete";
-import { findCommentColon, formatClock, minutesNow } from "../parse.ts";
-import { parseGithubRef } from "../refs.ts";
+import { findCommentColon, formatClock, minutesNow } from "../shared/parse.ts";
+import { parseGithubRef } from "../shared/refs.ts";
 import { model, type Model } from "./model.ts";
 
 const MAX_RECENT = 60;

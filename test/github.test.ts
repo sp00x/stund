@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { Github, closingRefs, type GraphQL } from "../src/github.ts";
-import { reportLabel, ticketsOf, refKey } from "../src/tickets.ts";
+import { Github, closingRefs, type GraphQL } from "../server/github.ts";
+import { reportLabel, ticketsOf, refKey } from "../shared/tickets.ts";
 
 test("reads closing keywords in a PR description", () => {
   const body = [

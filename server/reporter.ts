@@ -3,11 +3,11 @@
 
 import { execFile } from "node:child_process";
 import { readFile, rename, writeFile } from "node:fs/promises";
-import { readConfig } from "./config.ts";
-import { localDate, parse } from "./parse.ts";
-import { isKnownWord, resolveAll } from "./refs.ts";
-import { planReport, recordId, timeComment, type Action, type Plan, type PlanItem, type ReportRecord } from "./report.ts";
-import { refKey, type GithubInfo, type RefKey } from "./tickets.ts";
+import { readConfig } from "../shared/config.ts";
+import { localDate, parse } from "../shared/parse.ts";
+import { isKnownWord, resolveAll } from "../shared/refs.ts";
+import { planReport, recordId, timeComment, type Action, type Plan, type PlanItem, type ReportRecord } from "../shared/report.ts";
+import { refKey, type GithubInfo, type RefKey } from "../shared/tickets.ts";
 import type { Github } from "./github.ts";
 
 const RECENT_DAYS = 31; // refs used this recently are looked up afresh before a report

@@ -4,9 +4,9 @@
 // server answers them from its cache.
 
 import { ViewPlugin, type EditorView, type ViewUpdate } from "@codemirror/view";
-import { localDate } from "../parse.ts";
-import { githubRefsSince } from "../refs.ts";
-import { refKey, type GithubInfo, type RefKey } from "../tickets.ts";
+import { localDate } from "../shared/parse.ts";
+import { githubRefsSince } from "../shared/refs.ts";
+import { refKey, type GithubInfo, type RefKey } from "../shared/tickets.ts";
 import { model, setConfig, setGithub } from "./model.ts";
 
 const MAX_AGE = 60 * 60 * 1000;
