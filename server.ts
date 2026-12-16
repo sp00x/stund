@@ -7,6 +7,7 @@
 //   PORT=4317                port (localhost only)
 //   HOURS_FILE=hours.txt     the hours file
 //   CONFIG_FILE=config.toml  the config
+//   CACHE_FILE=cache.json    what GitHub said about issues and PRs
 
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { readFile, writeFile, rename, mkdir, copyFile, readdir, rm, realpath } from "node:fs/promises";
@@ -16,11 +17,16 @@ import path from "node:path";
 import * as esbuild from "esbuild";
 import { localDate } from "./src/parse.ts";
 import { DEFAULT_CONFIG_TEXT } from "./src/config.ts";
+import { Github } from "./src/github.ts";
 
 const ROOT = import.meta.dirname;
 const PORT = Number(process.env.PORT ?? 4317);
 const DEV = process.argv.includes("--dev");
 const KEEP_BACKUPS = 30;
+const GITHUB_MAX_AGE = 60 * 60 * 1000; // refetch issues and PRs after an hour
+
+const github = new Github(path.resolve(process.env.CACHE_FILE ?? path.join(ROOT, "cache.json")));
+await github.load();
 
 // ---- the files ----
 
@@ -175,11 +181,14 @@ async function readBody(req: IncomingMessage, limit = 10 * 1024 * 1024): Promise
   return Buffer.concat(chunks).toString("utf8");
 }
 
-async function put(name: FileName, req: IncomingMessage, res: ServerResponse) {
+// A same-origin JSON request: browsers won't let other sites send one.
+function fromPage(req: IncomingMessage): boolean {
   const origin = req.headers.origin;
-  if ((origin && !ORIGINS.has(origin)) || !req.headers["content-type"]?.startsWith("application/json")) {
-    return send(res, 403, "Forbidden");
-  }
+  return (!origin || ORIGINS.has(origin)) && !!req.headers["content-type"]?.startsWith("application/json");
+}
+
+async function put(name: FileName, req: IncomingMessage, res: ServerResponse) {
+  if (!fromPage(req)) return send(res, 403, "Forbidden");
   const body = JSON.parse(await readBody(req));
   if (typeof body.text !== "string" || typeof body.base !== "string") return send(res, 400, "Expected text and base");
 
@@ -193,6 +202,25 @@ async function put(name: FileName, req: IncomingMessage, res: ServerResponse) {
     broadcast({ file: name, text: body.text, hash: file.lastHash, by: typeof by === "string" ? by : undefined });
     json(res, 200, { hash: file.lastHash });
   });
+}
+
+// Looks up {refs: [{repo, number}], refresh?} on GitHub, from the cache where it's fresh.
+async function githubLookup(req: IncomingMessage, res: ServerResponse) {
+  if (!fromPage(req)) return send(res, 403, "Forbidden");
+  const body = JSON.parse(await readBody(req));
+  const refs = Array.isArray(body.refs) ? body.refs : null;
+  const valid = (r: any) =>
+    typeof r?.repo === "string" && /^[\w.-]+\/[\w.-]+$/.test(r.repo) && Number.isInteger(r.number) && r.number > 0;
+  if (!refs || refs.length > 1000 || !refs.every(valid)) return send(res, 400, "Expected refs: [{repo, number}]");
+  try {
+    const info = await github.lookup(
+      refs.map((r: any) => ({ repo: r.repo, number: r.number })),
+      body.refresh ? 0 : GITHUB_MAX_AGE,
+    );
+    json(res, 200, { info });
+  } catch (err) {
+    json(res, 502, { error: (err as Error).message });
+  }
 }
 
 async function events(req: IncomingMessage, res: ServerResponse) {
@@ -216,6 +244,7 @@ const server = createServer(async (req, res) => {
       if (req.method === "PUT") return await put(name, req, res);
     }
     if (pathname === "/api/events" && req.method === "GET") return await events(req, res);
+    if (pathname === "/api/github" && req.method === "POST") return await githubLookup(req, res);
 
     const file = STATIC[pathname];
     if (file && req.method === "GET") return send(res, 200, await readFile(path.join(ROOT, file[0])), file[1]);

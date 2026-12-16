@@ -7,9 +7,11 @@ import { Decoration, EditorView, ViewPlugin, hoverTooltip, type DecorationSet, t
 import { linter, type Action, type Diagnostic } from "@codemirror/lint";
 import { autocompletion } from "@codemirror/autocomplete";
 import type { Config } from "../config.ts";
-import { formatClock, formatMinutes, localDate, minutesNow, weekday, type Day, type Fix } from "../parse.ts";
-import { formatTarget, githubUrl, isNonwork, isWorkWord } from "../refs.ts";
+import { formatClock, formatMinutes, localDate, minutesNow, weekday, type Day, type Fix, type Issue } from "../parse.ts";
+import { formatTarget, githubUrl, isNonwork, isWorkWord, type Target } from "../refs.ts";
+import { refKey, reportLabel, shortRef, type GithubInfo, type RefKey } from "../tickets.ts";
 import { hoursCompletions } from "./complete.ts";
+import { githubLookups } from "./github.ts";
 import { buildModel, model, tick, type Model } from "./model.ts";
 
 /** What the quick fixes ask the page to do. */
@@ -156,7 +158,7 @@ function problems(actions: HoursActions) {
     (view) => {
       const doc = view.state.doc;
       const m = view.state.field(model);
-      return [...m.parsed.issues, ...m.resolution.issues].map((issue): Diagnostic => {
+      return [...m.parsed.issues, ...m.resolution.issues, ...githubIssues(m)].map((issue): Diagnostic => {
         const line = doc.line(issue.line + 1);
         return {
           from: Math.min(line.from + issue.from, line.to),
@@ -172,7 +174,108 @@ function problems(actions: HoursActions) {
   );
 }
 
+// Refs GitHub doesn't know, and PRs that close no ticket.
+function githubIssues(m: Model): Issue[] {
+  const out: Issue[] = [];
+  for (const pl of m.parsed.lines) {
+    if (pl.kind !== "entry") continue;
+    m.resolution.refs.get(pl.entry.line)?.forEach((r, k) => {
+      const { from, to } = pl.entry.refs[k];
+      for (const t of r.targets) {
+        if (t.kind !== "github") continue;
+        const info = m.github.info.get(refKey(t));
+        if (info && !info.found) {
+          out.push({ line: pl.entry.line, from, to, severity: "warning", message: `${shortRef(t)}: ${info.error}` });
+        } else if (info?.type === "pull" && info.closes.length === 0) {
+          out.push({
+            line: pl.entry.line,
+            from,
+            to,
+            severity: "info",
+            message: `${shortRef(t)} closes no ticket, so its time isn't reported`,
+          });
+        }
+      }
+    });
+  }
+  return out;
+}
+
 // ---- hover: what a project points at, with links to GitHub ----
+
+function div(parent: HTMLElement, cls: string, text?: string): HTMLElement {
+  const d = parent.appendChild(document.createElement("div"));
+  d.className = cls;
+  if (text !== undefined) d.textContent = text;
+  return d;
+}
+
+function link(ref: RefKey & { type?: "issue" | "pull" | null }, view: EditorView) {
+  const a = document.createElement("a");
+  a.href = githubUrl({ kind: "github", repo: ref.repo, number: ref.number, type: ref.type ?? null });
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.textContent = shortRef(ref);
+  a.title = `Open ${ref.repo}#${ref.number} on GitHub`;
+  // Back from GitHub, keep typing where you were.
+  a.addEventListener("click", () => setTimeout(() => view.focus()));
+  return a;
+}
+
+const meta = (i: GithubInfo & { found: true }) =>
+  [i.type === "issue" ? "Issue" : "PR", i.state.toLowerCase(), i.labels.join(", ") || "no labels"].join(" · ");
+
+function reportLine(box: HTMLElement, info: GithubInfo & { found: true }, m: Model) {
+  const labels = m.config.report.labels;
+  if (labels.length === 0) {
+    div(box, "h-report", "No report labels in config.toml yet");
+    return;
+  }
+  const label = reportLabel(info.labels, labels);
+  if (label) div(box, "h-report h-yes", `Time is reported (${label})`);
+  else div(box, "h-report", "Time isn't reported: no report label");
+}
+
+// One issue or PR: title, state and labels, and for a PR the tickets it closes.
+function describe(dom: HTMLElement, t: Target & { kind: "github" }, m: Model, view: EditorView) {
+  const box = div(dom, "h-target");
+  const info = m.github.info.get(refKey(t));
+  const head = div(box, "h-title");
+  head.appendChild(link(t, view));
+  if (info?.found) head.append(" ", info.title);
+
+  if (!info) {
+    div(box, "h-meta", m.github.error ? `Couldn't ask GitHub: ${m.github.error}` : "Asking GitHub…");
+    return;
+  }
+  if (!info.found) {
+    div(box, "h-meta h-bad", info.error);
+    return;
+  }
+  div(box, "h-meta", meta(info));
+  if (info.type === "issue") {
+    reportLine(box, info, m);
+    return;
+  }
+  if (info.closes.length === 0) {
+    div(box, "h-report", "Closes no ticket, so its time isn't reported");
+    return;
+  }
+  for (const c of info.closes) {
+    const sub = div(box, "h-closes");
+    const ci = m.github.info.get(refKey(c));
+    const line = div(sub, "h-title");
+    line.append("Closes ");
+    line.appendChild(link({ ...c, type: "issue" }, view));
+    if (ci?.found) {
+      line.append(" ", ci.title);
+      div(sub, "h-meta", meta(ci));
+      reportLine(sub, ci, m);
+    } else {
+      div(sub, ci ? "h-meta h-bad" : "h-meta", ci ? ci.error : "Asking GitHub…");
+    }
+  }
+}
 
 const refHover = hoverTooltip((view, pos) => {
   const m = view.state.field(model);
@@ -192,21 +295,10 @@ const refHover = hoverTooltip((view, pos) => {
     create(view) {
       const dom = document.createElement("div");
       dom.className = "h-hover";
-      if (r.alias) dom.appendChild(document.createElement("div")).textContent = `Alias "${r.alias}"`;
+      if (r.alias) div(dom, "h-alias", `Alias "${r.alias}"`);
       for (const t of r.targets) {
-        const row = dom.appendChild(document.createElement("div"));
-        if (t.kind !== "github") {
-          row.textContent = formatTarget(t);
-          continue;
-        }
-        const a = row.appendChild(document.createElement("a"));
-        a.href = githubUrl(t);
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.textContent = formatTarget(t);
-        a.title = "Open on GitHub";
-        // Back from GitHub, keep typing where you were.
-        a.addEventListener("click", () => setTimeout(() => view.focus()));
+        if (t.kind === "github") describe(dom, t, view.state.field(model), view);
+        else div(dom, "h-target", formatTarget(t));
       }
       return { dom };
     },
@@ -234,8 +326,16 @@ const look = EditorView.theme({
   ".h-nonwork": { color: "var(--muted)" },
   ".h-note": { color: "var(--faint)" },
   ".h-mark": { color: "var(--ok)" },
-  ".h-hover": { padding: "4px 8px", fontFamily: "var(--mono)", fontSize: "13px" },
-  ".h-hover a": { color: "var(--ref)", textDecoration: "none" },
+  ".h-hover": { padding: "6px 10px", maxWidth: "36rem", fontSize: "13px", lineHeight: "1.45" },
+  ".h-alias": { color: "var(--muted)", marginBottom: "2px" },
+  ".h-target + .h-target": { marginTop: "6px", paddingTop: "6px", borderTop: "1px solid var(--border)" },
+  ".h-title": { color: "var(--fg)" },
+  ".h-meta": { color: "var(--muted)", fontSize: "12px" },
+  ".h-bad": { color: "var(--accent)" },
+  ".h-report": { color: "var(--muted)", fontSize: "12px" },
+  ".h-yes": { color: "var(--ok)" },
+  ".h-closes": { marginTop: "4px", paddingLeft: "10px", borderLeft: "2px solid var(--border)" },
+  ".h-hover a": { color: "var(--ref)", textDecoration: "none", fontFamily: "var(--mono)" },
   ".h-hover a:hover": { textDecoration: "underline" },
   ".h-hover a::after": { content: '" ↗"', color: "var(--faint)" },
 });
@@ -247,6 +347,7 @@ export function hours(config: Config, actions: HoursActions): Extension {
     clock,
     problems(actions),
     refHover,
+    githubLookups,
     autocompletion({ override: [hoursCompletions], icons: false }),
     look,
   ];

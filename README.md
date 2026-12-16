@@ -39,7 +39,9 @@ Autocomplete offers aliases, refs used before, work and non-work words, and repo
 - An unknown prefix can be added to the config.
 - A running entry can be ended now.
 
-Hovering over a ref or alias shows what it points at, with a link that opens the issue or PR on GitHub in a new tab.
+Hovering over a ref or alias shows what it points at, with links that open the issue or PR on GitHub in a new tab. For an issue it shows the title, state, labels and whether its time is reported. For a PR it shows the same for each ticket the PR closes. Refs GitHub doesn't know get a squiggle, and so do PRs that close no ticket.
+
+GitHub is asked through the `gh` CLI, so `gh auth login` must have been run. Answers are kept in `cache.json` (or `CACHE_FILE`) and asked again once they're an hour old. A PR's tickets are the issues GitHub lists as closed by it, plus any "Closes …", "Fixes …" or "Resolves …" refs in its description. The description matters for PRs into branches other than the default one, where GitHub doesn't list them.
 
 ## Config
 
@@ -57,7 +59,7 @@ A ref is `#123`, `be#123`, `owner/repo#123` or a GitHub issue or PR URL. Aliases
 
 1. **Editor** (done): autosave, reloads when the file changes on disk, durations, day totals, gaps and overlaps.
 2. **Config** (done): `config.toml` with repo prefixes, aliases, non-work words and report labels. Autocomplete, squiggles for unknown names and quick fixes. Also notes and running entries.
-3. **GitHub lookups** through `gh`, cached in `cache.json`. A number is an issue or a PR, and GitHub says which. A PR counts toward the tickets its description closes ("Closes 7Mountains/7m-tickets#123"). Hover shows the title, labels and whether the entry gets reported.
+3. **GitHub lookups** (done) through `gh`, cached in `cache.json`. Hover shows titles, labels and whether the time is reported.
 4. **Reporting**, started by hand:
    - Posts `/time <hours> <yyyy-mm-dd>` on the ticket, never on the PR, for tickets that have a report label. There is one comment per ticket per day, summing that day's entries.
    - A line's time is split evenly across its refs, and a PR's share evenly across the tickets it closes.
