@@ -6,4 +6,6 @@ hours.txt
 config.toml
 backups/
 cache.json
+reported.json
+reported.dry-run.json
 *.tmp

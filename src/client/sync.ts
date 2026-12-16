@@ -59,6 +59,13 @@ export class Sync {
     this.timer = setTimeout(() => this.save(), SAVE_DELAY);
   }
 
+  /** Saves pending edits without waiting for the pause in typing. */
+  saveNow() {
+    if (!this.view || this.disk || this.view.state.doc.toString() === this.base.text) return;
+    clearTimeout(this.timer);
+    void this.save();
+  }
+
   private async save() {
     if (!this.view || this.disk) return;
     if (this.inFlight) {

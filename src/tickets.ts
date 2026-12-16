@@ -20,6 +20,8 @@ export type GithubInfo =
     }
   | { repo: string; number: number; found: false; error: string; fetchedAt: number };
 
+export const NOT_FOUND = "Not found on GitHub";
+
 export const refKey = (r: RefKey) => `${r.repo.toLowerCase()}#${r.number}`;
 
 /** 7m-tickets#5496 */

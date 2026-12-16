@@ -5,6 +5,7 @@ import { addListItem, addTableLine, tomlKey, type TextEdit } from "./configEdit.
 import { configEditor } from "./configEditor.ts";
 import { hours, type HoursActions } from "./hours.ts";
 import { setConfig } from "./model.ts";
+import { reportDialog } from "./report.ts";
 import { Sync, fromDisk, type FileName, type Snapshot, type Status, type SyncUi } from "./sync.ts";
 import { basics } from "./theme.ts";
 
@@ -167,6 +168,22 @@ for (const f of FILES) {
   $(`tab-${f}`).addEventListener("click", () => show(f));
 }
 document.querySelector(".hint")!.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘E switches" : "Ctrl+E switches";
+
+// ---- reporting ----
+
+const report = reportDialog(views.hours, configText);
+$("report-button").addEventListener("click", () => report.open());
+
+// ⌘S and Ctrl+S save now, instead of saving the page as HTML.
+addEventListener(
+  "keydown",
+  (e) => {
+    if (!(e.metaKey || e.ctrlKey) || e.altKey || e.key.toLowerCase() !== "s") return;
+    e.preventDefault();
+    for (const f of FILES) syncs[f].saveNow();
+  },
+  { capture: true },
+);
 
 $("use-disk").addEventListener("click", () => conflicted?.useDisk());
 $("keep-mine").addEventListener("click", () => conflicted?.keepMine());

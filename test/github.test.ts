@@ -101,3 +101,10 @@ test("with no max age, cached answers are used however old", async () => {
   await gh.lookup([{ repo: "o/t", number: 1 }], 0);
   assert.equal(calls.length, 2);
 });
+
+test("fails, rather than calling everything not found, when GitHub sends no data", async () => {
+  const graphql: GraphQL = async () => ({ errors: [{ type: "RATE_LIMITED", message: "API rate limit exceeded" }] });
+  const dir = await mkdtemp(path.join(tmpdir(), "hours-github-"));
+  const github = new Github(path.join(dir, "cache.json"), graphql);
+  await assert.rejects(github.lookup([{ repo: "o/t", number: 1 }], 0), /rate limit/);
+});

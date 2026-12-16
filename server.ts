@@ -8,6 +8,8 @@
 //   HOURS_FILE=hours.txt     the hours file
 //   CONFIG_FILE=config.toml  the config
 //   CACHE_FILE=cache.json    what GitHub said about issues and PRs
+//   REPORTED_FILE=reported.json  the /time comments posted
+//   REPORT_DRY_RUN=1         only pretend to post; keeps track in reported.dry-run.json
 
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { readFile, writeFile, rename, mkdir, copyFile, readdir, rm, realpath } from "node:fs/promises";
@@ -18,6 +20,7 @@ import * as esbuild from "esbuild";
 import { localDate } from "./src/parse.ts";
 import { DEFAULT_CONFIG_TEXT } from "./src/config.ts";
 import { Github } from "./src/github.ts";
+import { Reporter, dryRunComments, ghComments } from "./src/reporter.ts";
 
 const ROOT = import.meta.dirname;
 const PORT = Number(process.env.PORT ?? 4317);
@@ -27,6 +30,13 @@ const GITHUB_MAX_AGE = 60 * 60 * 1000; // refetch issues and PRs after an hour
 
 const github = new Github(path.resolve(process.env.CACHE_FILE ?? path.join(ROOT, "cache.json")));
 await github.load();
+
+const DRY_RUN = !!process.env.REPORT_DRY_RUN && process.env.REPORT_DRY_RUN !== "0";
+const reportedFile = path
+  .resolve(process.env.REPORTED_FILE ?? path.join(ROOT, "reported.json"))
+  .replace(/(\.json)?$/, DRY_RUN ? ".dry-run.json" : "$1"); // a dry run never touches the real record
+const reporter = new Reporter(reportedFile, github, DRY_RUN ? dryRunComments() : ghComments);
+await reporter.load();
 
 // ---- the files ----
 
@@ -228,6 +238,35 @@ async function githubLookup(req: IncomingMessage, res: ServerResponse) {
   }
 }
 
+// {hours, config}: the texts as the page has them, so unsaved edits count too.
+async function reportPlan(req: IncomingMessage, res: ServerResponse) {
+  if (!fromPage(req)) return send(res, 403, "Forbidden");
+  const body = JSON.parse(await readBody(req));
+  if (typeof body.hours !== "string" || typeof body.config !== "string") return send(res, 400, "Expected hours and config");
+  try {
+    json(res, 200, { ...(await reporter.plan(body.hours, body.config)), dryRun: DRY_RUN });
+  } catch (err) {
+    json(res, 502, { error: (err as Error).message });
+  }
+}
+
+// {hours, config, items: [{id, action, hours}]}: the items the person confirmed.
+async function reportApply(req: IncomingMessage, res: ServerResponse) {
+  if (!fromPage(req)) return send(res, 403, "Forbidden");
+  const body = JSON.parse(await readBody(req));
+  const valid = (i: any) =>
+    typeof i?.id === "string" && ["post", "update", "delete"].includes(i.action) && typeof i.hours === "string";
+  if (typeof body.hours !== "string" || typeof body.config !== "string" || !Array.isArray(body.items) || !body.items.every(valid)) {
+    return send(res, 400, "Expected hours, config and items");
+  }
+  const items = body.items.map((i: any) => ({ id: i.id, action: i.action, hours: i.hours }));
+  try {
+    json(res, 200, await reporter.apply(body.hours, body.config, items));
+  } catch (err) {
+    json(res, 502, { error: (err as Error).message });
+  }
+}
+
 async function events(req: IncomingMessage, res: ServerResponse) {
   res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive" });
   for (const [name, file] of Object.entries(FILES) as [FileName, FileState][]) {
@@ -250,6 +289,8 @@ const server = createServer(async (req, res) => {
     }
     if (pathname === "/api/events" && req.method === "GET") return await events(req, res);
     if (pathname === "/api/github" && req.method === "POST") return await githubLookup(req, res);
+    if (pathname === "/api/report/plan" && req.method === "POST") return await reportPlan(req, res);
+    if (pathname === "/api/report/apply" && req.method === "POST") return await reportApply(req, res);
 
     const file = STATIC[pathname];
     if (file && req.method === "GET") return send(res, 200, await readFile(path.join(ROOT, file[0])), file[1]);
@@ -265,4 +306,5 @@ server.listen(PORT, "127.0.0.1", () => {
   console.log(`Page:   http://localhost:${PORT}`);
   console.log(`Hours:  ${FILES.hours.path}`);
   console.log(`Config: ${FILES.config.path}`);
+  if (DRY_RUN) console.log(`Dry run: reports are only pretend, kept in ${reportedFile}`);
 });

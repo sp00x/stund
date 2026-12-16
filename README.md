@@ -6,13 +6,13 @@ A text file of hours, with a local web page to edit it and its config. The page 
 npm install
 npm start          # http://localhost:4317
 npm run dev        # same, and rebuilds the page when its code changes (reload the tab)
-npm test           # parser tests
+npm test           # tests
 npm run check      # type check
 ```
 
 `HOURS_FILE=/path/to/hours.txt`, `CONFIG_FILE=/path/to/config.toml` and `PORT=4317` override the defaults. Missing files are created: the hours file with today's date, the config with defaults. Before the first save each day, the previous version of each file is copied to `backups/` (e.g. `backups/hours-2026-12-16.txt`), keeping the last 30.
 
-⌘E (Ctrl+E) switches between the two files.
+⌘E (Ctrl+E) switches between the two files. ⌘S (Ctrl+S) saves at once instead of saving the page as HTML; there's no need to press it.
 
 ## Format
 
@@ -43,6 +43,21 @@ Hovering over a ref or alias shows what it points at, with links that open the i
 
 GitHub is asked through the `gh` CLI, so `gh auth login` must have been run. Answers are kept in `cache.json` (or `CACHE_FILE`). Refs used in the last month are asked again once their answer is an hour old; older ones are looked up once and then answered from the cache. A PR's tickets are the issues GitHub lists as closed by it, plus any "Closes …", "Fixes …" or "Resolves …" refs in its description. The description matters for PRs into branches other than the default one, where GitHub doesn't list them.
 
+## Reporting
+
+**Report…** at the top right shows which `/time <hours> <yyyy-mm-dd>` comments a report would post, update or delete, with the lines each one comes from. Untick any you don't want, then send. Lines whose time is now all on GitHub get a `✓`.
+
+- Comments go on tickets with a report label, never on PRs. A PR's time goes to the tickets it closes.
+- There's one comment per ticket per day: the day's time on that ticket, rounded to `round_minutes` and written with `decimals` decimals. A line's time is split evenly across its refs, and a PR's share evenly across the tickets it closes.
+- Running entries aren't reported until they have an end.
+- Change a day after reporting it, and the next report updates that day's comment. Remove a ticket's time from a day and it deletes the comment. Either way the preview shows when the comment was posted.
+- Comments it posted are kept in `reported.json` (or `REPORTED_FILE`). Keep that file: without it, the tool can't update or delete those comments, and would post them again for lines without a `✓`.
+- A ticket keeps getting updates for days it was posted on, even if it loses its label later.
+- Lines marked `✓` that it never posted, e.g. ones you marked by hand, are left alone.
+- If GitHub doesn't answer for a ref, that ref's day is left out until it does. If a day is no longer in the file, its comments are left alone.
+
+`REPORT_DRY_RUN=1 npm start` pretends: it logs what it would post in the terminal and keeps track in `reported.dry-run.json`, so the real record is untouched.
+
 ## Config
 
 `config.toml`, edited in the page or anywhere else:
@@ -60,10 +75,4 @@ A ref is `#123`, `be#123`, `owner/repo#123` or a GitHub issue or PR URL. Aliases
 1. **Editor** (done): autosave, reloads when the file changes on disk, durations, day totals, gaps and overlaps.
 2. **Config** (done): `config.toml` with repo prefixes, aliases, non-work words and report labels. Autocomplete, squiggles for unknown names and quick fixes. Also notes and running entries.
 3. **GitHub lookups** (done) through `gh`, cached in `cache.json`. Hover shows titles, labels and whether the time is reported.
-4. **Reporting**, started by hand:
-   - Posts `/time <hours> <yyyy-mm-dd>` on the ticket, never on the PR, for tickets that have a report label. There is one comment per ticket per day, summing that day's entries.
-   - A line's time is split evenly across its refs, and a PR's share evenly across the tickets it closes.
-   - The day total is rounded to 5 minutes and written as decimal hours with 2 decimals.
-   - Skips running entries, since they aren't final.
-   - Shows a preview first. After posting, marks the lines with `✓` and keeps the comment IDs in `reported.json`.
-   - Time added later to a reported ticket and day updates that day's comment.
+4. **Reporting** (done): `/time` comments with a preview, updates and deletes of earlier comments, `✓` marks, and a dry run.

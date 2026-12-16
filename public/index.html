@@ -14,7 +14,10 @@
         <button id="tab-config" class="tab" aria-pressed="false">config.toml</button>
         <span class="hint">⌘E switches</span>
       </nav>
-      <span id="status"></span>
+      <div class="right">
+        <span id="status"></span>
+        <button id="report-button" class="tab" title="Post time on tickets as /time comments">Report…</button>
+      </div>
     </header>
     <div id="conflict" hidden>
       <span id="conflict-text"></span>
@@ -25,6 +28,18 @@
       <div id="hours-editor" class="editor"></div>
       <div id="config-editor" class="editor" hidden></div>
     </main>
+    <dialog id="report" aria-labelledby="report-title">
+      <div class="r-head">
+        <h2 id="report-title">Report time</h2>
+        <span id="report-mode"></span>
+      </div>
+      <div id="report-body"></div>
+      <div class="r-foot">
+        <span id="report-summary"></span>
+        <button id="report-close" type="button">Cancel</button>
+        <button id="report-send" type="button" class="primary" hidden>Send</button>
+      </div>
+    </dialog>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

@@ -3,7 +3,7 @@
 
 import { execFile } from "node:child_process";
 import { readFile, rename, writeFile } from "node:fs/promises";
-import { refKey, type GithubInfo, type RefKey } from "./tickets.ts";
+import { NOT_FOUND, refKey, type GithubInfo, type RefKey } from "./tickets.ts";
 
 export type GraphQL = (
   query: string,
@@ -91,7 +91,7 @@ export class Github {
     const now = Date.now();
     const stale = (r: RefKey) => {
       const c = this.cache.get(refKey(r));
-      return !c || now - c.fetchedAt > maxAge;
+      return !c || now - c.fetchedAt >= maxAge;
     };
     const wanted = uniq(refs);
     let fetched = await this.fetch(wanted.filter(stale));
@@ -112,13 +112,15 @@ export class Github {
     for (let i = 0; i < refs.length; i += BATCH) {
       const batch = refs.slice(i, i + BATCH);
       const { data, errors = [] } = await this.graphql(query(batch));
+      // No answers at all, e.g. rate limited: don't take that as "not found".
+      if (!data) throw new Error(errors.map((e) => e.message).join("; ") || "GitHub sent no data");
       const fetchedAt = Date.now();
       batch.forEach((r, k) => {
         const node = data?.[`r${k}`]?.n;
         const base = { repo: r.repo, number: r.number, fetchedAt };
         if (!node) {
           const err = errors.find((e) => e.path?.[0] === `r${k}`);
-          const error = !err || err.type === "NOT_FOUND" ? "Not found on GitHub" : err.message;
+          const error = !err || err.type === "NOT_FOUND" ? NOT_FOUND : err.message;
           this.cache.set(refKey(r), { ...base, found: false, error });
           return;
         }
