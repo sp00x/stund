@@ -38,6 +38,7 @@ words = []
 words = ["slack", "lunch", "break"]
 
 # Time on tickets with one of these labels is reported as /time comments.
+# * matches anything: "wp:*" is every label starting with "wp:".
 [report]
 labels = []
 round_minutes = 5
@@ -130,7 +131,7 @@ export function readConfig(text: string): { config: Config | null; problems: Con
   const report = table(data, "report", problem);
   if (report.labels !== undefined) {
     if (stringList(report.labels)) config.report.labels = report.labels;
-    else problem("report", "labels", 'labels: expected a list like ["billable"]');
+    else problem("report", "labels", 'labels: expected a list like ["wp:*", "billable"]');
   }
   if (report.round_minutes !== undefined) {
     const v = report.round_minutes;

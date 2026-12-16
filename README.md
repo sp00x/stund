@@ -51,7 +51,7 @@ GitHub is asked through the `gh` CLI, so `gh auth login` must have been run. Ans
 - **`[aliases]`**: short names for one ref or a list of refs.
 - **`[work]` `words`**: work that isn't a ticket or PR, like meetings. Counted as work, never reported.
 - **`[nonwork]` `words`**: projects that count as other time and are never reported.
-- **`[report]`**: the labels that make a ticket reportable, the rounding in minutes, and the decimals in `/time`.
+- **`[report]`**: the labels that make a ticket reportable, the rounding in minutes, and the decimals in `/time`. In labels, `*` matches anything, so `"wp:*"` is every label starting with `wp:`.
 
 A ref is `#123`, `be#123`, `owner/repo#123` or a GitHub issue or PR URL. Aliases and words are case-insensitive. If the TOML can't be read, the page keeps using the last good config and marks the tab.
 

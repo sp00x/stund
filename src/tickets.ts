@@ -25,10 +25,15 @@ export const refKey = (r: RefKey) => `${r.repo.toLowerCase()}#${r.number}`;
 /** 7m-tickets#5496 */
 export const shortRef = (r: RefKey) => `${r.repo.split("/")[1] ?? r.repo}#${r.number}`;
 
-/** The first of `labels` that is a report label, or null. */
+/**
+ * The first of `labels` that matches a report label, or null. Case doesn't
+ * matter, and * matches anything: "wp:*" matches every label starting "wp:".
+ */
 export function reportLabel(labels: string[], reportLabels: string[]): string | null {
-  const wanted = new Set(reportLabels.map((l) => l.toLowerCase()));
-  return labels.find((l) => wanted.has(l.toLowerCase())) ?? null;
+  const patterns = reportLabels.map(
+    (p) => new RegExp(`^${p.split("*").map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`, "i"),
+  );
+  return labels.find((l) => patterns.some((re) => re.test(l))) ?? null;
 }
 
 /**

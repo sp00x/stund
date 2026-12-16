@@ -75,6 +75,10 @@ test("looks up PRs and the tickets they close, then answers from the cache", asy
   const one = byKey.get("o/tickets#1")!;
   assert.ok(one.found);
   assert.equal(reportLabel(one.labels, ["WP:Story-Modeling"]), "wp:story-modeling");
+  assert.equal(reportLabel(["DIGITAL PUBLISHING", "wp:story-modeling"], ["wp:*"]), "wp:story-modeling");
+  assert.equal(reportLabel(["wp"], ["wp:*"]), null);
+  assert.equal(reportLabel(["a.b"], ["a.b"]), "a.b");
+  assert.equal(reportLabel(["axb"], ["a.b"]), null);
 
   // Fresh enough: no new calls. Saved to the file, and read back by a new instance.
   await gh.lookup([{ repo: "o/be", number: 4188 }], 60_000);
