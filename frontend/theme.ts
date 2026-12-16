@@ -37,7 +37,8 @@ const theme = EditorView.theme({
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": { fontFamily: "var(--mono)", lineHeight: "1.65" },
   ".cm-content": { padding: "1rem 0 40vh", caretColor: "var(--fg)" },
-  ".cm-line": { paddingRight: "1.25rem" },
+  // A line that wraps goes on 2 characters in, so its rows read as one line.
+  ".cm-line": { paddingRight: "1.25rem", paddingLeft: "calc(6px + 2ch)", textIndent: "-2ch" },
   ".cm-gutters": { backgroundColor: "var(--bg)", color: "var(--faint)", border: "none" },
   ".cm-lineNumbers .cm-gutterElement": { padding: "0 0.75rem 0 1rem", fontSize: "12px" },
   ".cm-activeLine": { backgroundColor: "var(--active)" },
