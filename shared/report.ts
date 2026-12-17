@@ -4,8 +4,9 @@
 // Each ticket gets one comment per day: "/time <hours> <yyyy-mm-dd>", the
 // day's time on the ticket. A line's time is split evenly across its refs (an
 // alias's share across its refs), and a PR's share evenly across the tickets
-// it closes. Running entries don't count. The day's total is rounded to
-// `round_minutes` and written in hours with `decimals` decimals.
+// it closes that are reported: those with a report label, and those with a
+// comment of ours for the day. Running entries don't count. The day's total
+// is rounded to `round_minutes` and written in hours with `decimals` decimals.
 //
 // To be safe, a day is left out while GitHub hasn't answered for one of its
 // refs, and a comment is deleted only while its day is still in the file.
@@ -94,6 +95,11 @@ export function planReport(input: {
     unsure.get(date)!.set(refKey(r), { repo: r.repo, number: r.number });
     return false;
   };
+  const reportable = (t: RefKey) => {
+    const i = info.get(refKey(t));
+    return !!(i?.found && reportLabel(i.labels, config.report.labels));
+  };
+  const recordById = new Map(records.map((r) => [recordId(r), r]));
 
   for (const day of parsed.days) {
     for (const e of day.entries) {
@@ -104,9 +110,11 @@ export function planReport(input: {
         const share = e.minutes / resolved.length / Math.max(r.targets.length, 1);
         for (const t of r.targets) {
           if (t.kind !== "github" || !known(day.date, t)) continue;
-          const tickets = ticketsOf(t, info) ?? [];
+          const all = ticketsOf(t, info) ?? [];
+          for (const ticket of all) known(day.date, ticket);
+          // Only reported tickets share, so none of a PR's time is lost on the others.
+          const tickets = all.filter((ticket) => reportable(ticket) || recordById.has(itemId(ticket, day.date)));
           for (const ticket of tickets) {
-            known(day.date, ticket);
             const id = itemId(ticket, day.date);
             let a = acc.get(id);
             if (!a) acc.set(id, (a = { ticket, date: day.date, minutes: 0, sources: new Map(), allMarked: true }));
@@ -124,11 +132,6 @@ export function planReport(input: {
     }
   }
 
-  const reportable = (t: RefKey) => {
-    const i = info.get(refKey(t));
-    return !!(i?.found && reportLabel(i.labels, config.report.labels));
-  };
-  const recordById = new Map(records.map((r) => [recordId(r), r]));
   // Reportable ticket-days, and any posted before, even if the ticket has lost its label since.
   // Not days GitHub hasn't answered for, nor posted days no longer in the file (moved elsewhere?).
   const inFile = new Set(parsed.days.map((d) => d.date));

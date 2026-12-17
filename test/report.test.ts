@@ -45,8 +45,8 @@ const pull = (repo: string, n: number, closes: number[]): GithubInfo => ({
   fetchedAt: 0,
 });
 
-// #1 and #3 are reported, #2 isn't. be#7 closes #1 and #3.
-const GITHUB = [issue(1, ["wp:story"]), issue(2, ["bug"]), issue(3, ["WP:media"]), pull(BE, 7, [1, 3])];
+// #1 and #3 are reported, #2 isn't. be#7 closes #1 and #3, be#9 closes #1 and #2.
+const GITHUB = [issue(1, ["wp:story"]), issue(2, ["bug"]), issue(3, ["WP:media"]), pull(BE, 7, [1, 3]), pull(BE, 9, [1, 2])];
 const infoMap = (items: GithubInfo[]) => new Map(items.map((i) => [refKey(i), i]));
 
 function plan(text: string, records: ReportRecord[] = [], info = infoMap(GITHUB)) {
@@ -100,6 +100,18 @@ test("plans one comment per ticket per day, splitting lines across refs and the 
     [6, [id(1, "2026-12-16")]],
   ]);
   assert.deepEqual(p.unsure, []);
+});
+
+test("a PR's time goes only to the tickets it closes that are reported", () => {
+  const text = ["2026-12-15", "60 be#9"].join("\n");
+  const p = plan(text);
+  assert.deepEqual(p.items.map((i) => [i.id, i.action, i.hours]), [[id(1, "2026-12-15"), "post", "1.00"]]);
+  assert.deepEqual(p.lineIds, [[1, [id(1, "2026-12-15")]]]);
+
+  // A ticket that has lost its label keeps its share of a day it has a comment for.
+  const kept = plan(text, [record(2, "2026-12-15", "0.50")]);
+  assert.deepEqual(kept.items.map((i) => [i.id, i.action, i.hours]), [[id(1, "2026-12-15"), "post", "0.50"]]);
+  assert.deepEqual(kept.upToDate, [id(2, "2026-12-15")]);
 });
 
 test("updates and deletes comments it posted, and leaves the rest", () => {

@@ -49,7 +49,7 @@ GitHub is asked through the `gh` CLI, so `gh auth login` must have been run. Ans
 **Report…** at the top right shows which `/time <hours> <yyyy-mm-dd>` comments a report would post, update or delete, with the lines each one comes from. Untick any you don't want, then send. Lines whose time is now all on GitHub get a `✓`.
 
 - Comments go on tickets with a report label, never on PRs. A PR's time goes to the tickets it closes.
-- There's one comment per ticket per day: the day's time on that ticket, rounded to `round_minutes` and written with `decimals` decimals. A line's time is split evenly across its refs, and a PR's share evenly across the tickets it closes.
+- There's one comment per ticket per day: the day's time on that ticket, rounded to `round_minutes` and written with `decimals` decimals. A line's time is split evenly across its refs, and a PR's share evenly across the tickets it closes that are reported: those with a report label, and those with a comment for that day already.
 - Running entries aren't reported until they have an end.
 - Change a day after reporting it, and the next report updates that day's comment. Remove a ticket's time from a day and it deletes the comment. Either way the preview shows when the comment was posted.
 - Comments it posted are kept in `reported.json` (or `REPORTED_FILE`). Keep that file: without it, the tool can't update or delete those comments, and would post them again for lines without a `✓`.
