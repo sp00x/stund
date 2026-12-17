@@ -84,7 +84,7 @@ export function reportDialog(hours: EditorView, configText: () => string) {
   let sending = false;
 
   const checked = () =>
-    [...body.querySelectorAll<HTMLInputElement>("input[type=checkbox]:checked")].map(
+    [...body.querySelectorAll<HTMLInputElement>(".r-item input:checked")].map(
       (c) => plan!.items.find((i) => i.id === c.value)!,
     );
 
@@ -147,12 +147,29 @@ export function reportDialog(hours: EditorView, configText: () => string) {
 
     const days = new Map<string, PlanItem[]>();
     for (const item of p.items) days.set(item.date, [...(days.get(item.date) ?? []), item]);
-    for (const [date, items] of days) {
-      parts.push(h("section", { class: "r-day" }, h("h3", {}, `${weekday(date)} ${date}`), ...items.map(row)));
-    }
+    for (const [date, items] of days) parts.push(day(date, items));
     body.replaceChildren(...parts.filter((x): x is Node => !!x));
     send.hidden = false;
     showCount();
+  }
+
+  /** A day's rows under a heading whose checkbox ticks or unticks them all. */
+  function day(date: string, items: PlanItem[]): HTMLElement {
+    const all = h("input", { type: "checkbox", checked: "" }) as HTMLInputElement;
+    const rows = items.map(row);
+    const boxes = rows.map((r) => r.querySelector("input")!);
+    all.addEventListener("change", () => {
+      for (const b of boxes) b.checked = all.checked;
+      showCount();
+    });
+    for (const b of boxes) {
+      b.addEventListener("change", () => {
+        const n = boxes.filter((x) => x.checked).length;
+        all.checked = n === boxes.length;
+        all.indeterminate = n > 0 && n < boxes.length;
+      });
+    }
+    return h("section", { class: "r-day" }, h("h3", {}, h("label", {}, all, `${weekday(date)} ${date}`)), ...rows);
   }
 
   function row(item: PlanItem): HTMLElement {

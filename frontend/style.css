@@ -257,6 +257,19 @@ main {
   font-family: var(--mono);
 }
 
+/* Same gap as the rows' boxes, so the date lines up with the tickets. */
+.r-day h3 label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  cursor: pointer;
+}
+
+.r-day h3 input {
+  margin: 0;
+  accent-color: var(--fg);
+}
+
 .r-item {
   display: flex;
   gap: 0.65rem;
