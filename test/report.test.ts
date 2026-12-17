@@ -3,14 +3,15 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { DEFAULT_CONFIG_TEXT, readConfig } from "../shared/config.ts";
+import { readConfig } from "../shared/config.ts";
+import { TEST_CONFIG_TEXT } from "./fixture.ts";
 import { parse } from "../shared/parse.ts";
 import { isKnownWord, resolveAll } from "../shared/refs.ts";
 import { formatHours, planReport, type ReportRecord } from "../shared/report.ts";
 import { Reporter, type CommentApi } from "../server/reporter.ts";
 import { refKey, type GithubInfo, type RefKey } from "../shared/tickets.ts";
 
-const CONFIG_TEXT = DEFAULT_CONFIG_TEXT.replace("labels = []", 'labels = ["wp:*"]').replace(
+const CONFIG_TEXT = TEST_CONFIG_TEXT.replace("labels = []", 'labels = ["wp:*"]').replace(
   "[aliases]\n",
   '[aliases]\nboth = ["#1", "#3"]\n',
 );

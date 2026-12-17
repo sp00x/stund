@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_CONFIG_TEXT, readConfig } from "../shared/config.ts";
+import { readConfig } from "../shared/config.ts";
+import { TEST_CONFIG_TEXT } from "./fixture.ts";
 import { parse } from "../shared/parse.ts";
 import { githubRefsSince, isKnownWord, resolveAll, resolveRef } from "../shared/refs.ts";
 
 const config = readConfig(
-  DEFAULT_CONFIG_TEXT.replace("[aliases]\n", '[aliases]\nupload = "be#512"\n').replace("[work]\nwords = []", '[work]\nwords = ["møte"]'),
+  TEST_CONFIG_TEXT.replace("[aliases]\n", '[aliases]\nupload = "be#512"\n').replace("[work]\nwords = []", '[work]\nwords = ["møte"]'),
 ).config!;
 
 test("resolves the kinds of ref", () => {

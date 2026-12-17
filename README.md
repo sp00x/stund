@@ -79,7 +79,7 @@ Then reload the VS Code window.
 
 `config.toml`, edited in the page or anywhere else:
 
-- **`[prefixes]`**: which repo `be#123` means. `"#"` is the repo for a bare `#123`.
+- **`[prefixes]`**: which repo `be#123` means. `"#"` is the repo for a bare `#123`. Empty in a new config: add your repos, or use the quick fix on a ref's squiggle.
 - **`[aliases]`**: short names for one ref or a list of refs.
 - **`[work]` `words`**: work that isn't a ticket or PR, like meetings. Counted as work, never reported.
 - **`[nonwork]` `words`**: projects that count as other time and are never reported.

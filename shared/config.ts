@@ -20,11 +20,10 @@ export interface ConfigProblem {
 export const DEFAULT_CONFIG_TEXT = `# Settings for the hours page. Saved as you type, like hours.txt.
 
 # Repo prefixes: be#123 is issue or PR 123 in the "be" repo.
-# A bare #123 uses the "#" repo.
+# A bare #123 uses the "#" repo. For example:
+#   "#" = "owner/tickets"
+#   be = "owner/backend"
 [prefixes]
-"#" = "7Mountains/7m-tickets"
-be = "7Mountains/7m-backend"
-fe = "7Mountains/7m-frontend"
 
 # Short names for refs: one ref, or a list like name = ["be#1", "fe#2"].
 [aliases]

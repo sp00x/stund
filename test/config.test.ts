@@ -1,22 +1,29 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DEFAULT_CONFIG_TEXT, readConfig } from "../shared/config.ts";
+import { TEST_CONFIG_TEXT } from "./fixture.ts";
 
 test("the default config reads cleanly", () => {
   const { config, problems } = readConfig(DEFAULT_CONFIG_TEXT);
+  assert.deepEqual(problems, []);
+  assert.deepEqual([...config!.prefixes], []); // no repos until you add yours
+  assert.deepEqual([...config!.work], []);
+  assert.deepEqual([...config!.nonwork], ["slack", "lunch", "break"]);
+  assert.deepEqual(config!.report, { labels: [], roundMinutes: 5, decimals: 2 });
+});
+
+test("the test config adds its prefixes to the default config", () => {
+  const { config, problems } = readConfig(TEST_CONFIG_TEXT);
   assert.deepEqual(problems, []);
   assert.deepEqual([...config!.prefixes], [
     ["", "7Mountains/7m-tickets"],
     ["be", "7Mountains/7m-backend"],
     ["fe", "7Mountains/7m-frontend"],
   ]);
-  assert.deepEqual([...config!.work], []);
-  assert.deepEqual([...config!.nonwork], ["slack", "lunch", "break"]);
-  assert.deepEqual(config!.report, { labels: [], roundMinutes: 5, decimals: 2 });
 });
 
 test("aliases take one ref or a list, case-insensitively", () => {
-  const text = DEFAULT_CONFIG_TEXT.replace(
+  const text = TEST_CONFIG_TEXT.replace(
     "[aliases]\n",
     '[aliases]\nUpload = "be#512"\nboth = ["#1", "https://github.com/a/b/pull/2"]\n',
   );
