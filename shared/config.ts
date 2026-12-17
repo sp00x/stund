@@ -9,6 +9,7 @@ export interface Config {
   work: Set<string>; // lowercased: work that isn't a ticket or PR
   nonwork: Set<string>; // lowercased
   report: { labels: string[]; roundMinutes: number; decimals: number };
+  activity: { exclude: string[] }; // repos the activity panel leaves out: "owner/repo", * matches anything
 }
 
 export interface ConfigProblem {
@@ -42,6 +43,11 @@ words = ["slack", "lunch", "break"]
 labels = []
 round_minutes = 5
 decimals = 2
+
+# Repos the activity panel leaves out, like "owner/repo".
+# * matches anything: "owner/*" is every repo of owner's.
+[activity]
+exclude = []
 `;
 
 export function emptyConfig(): Config {
@@ -51,13 +57,15 @@ export function emptyConfig(): Config {
     work: new Set(),
     nonwork: new Set(),
     report: { labels: [], roundMinutes: 5, decimals: 2 },
+    activity: { exclude: [] },
   };
 }
 
-const SECTIONS = new Set(["prefixes", "aliases", "work", "nonwork", "report"]);
+const SECTIONS = new Set(["prefixes", "aliases", "work", "nonwork", "report", "activity"]);
 const PREFIX_RE = /^[a-z][\w-]*$/i;
 const REPO_RE = /^[\w.-]+\/[\w.-]+$/;
 const ALIAS_RE = /^[^\s,:#]+$/;
+const REPO_PATTERN_RE = /^[\w.*-]+\/[\w.*-]+$/;
 
 /**
  * Reads the config. `config` is null when the TOML can't be read at all, so
@@ -141,6 +149,18 @@ export function readConfig(text: string): { config: Config | null; problems: Con
     const v = report.decimals;
     if (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 4) config.report.decimals = v;
     else problem("report", "decimals", "decimals: expected a whole number from 0 to 4");
+  }
+
+  const activity = table(data, "activity", problem);
+  if (activity.exclude !== undefined) {
+    if (!stringList(activity.exclude)) {
+      problem("activity", "exclude", 'exclude: expected a list like ["owner/repo", "owner/*"]');
+    } else {
+      for (const r of activity.exclude) {
+        if (REPO_PATTERN_RE.test(r)) config.activity.exclude.push(r);
+        else problem("activity", "exclude", `exclude: "${r}" isn't a repo like "owner/repo" or "owner/*"`);
+      }
+    }
   }
 
   return { config, problems };

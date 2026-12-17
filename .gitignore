@@ -9,4 +9,5 @@ backups/
 cache.json
 reported.json
 reported.dry-run.json
+activity.json
 *.tmp

@@ -60,6 +60,16 @@ GitHub is asked through the `gh` CLI, so `gh auth login` must have been run. Ans
 
 `REPORT_DRY_RUN=1 npm start` pretends: it logs what it would post in the terminal and keeps track in `reported.dry-run.json`, so the real record is untouched.
 
+## GitHub activity
+
+For the days you've forgotten what you did. **Activity** at the top right opens a panel showing what you did on GitHub on the day the cursor is in. There's a row for each issue and PR, with the first and last time you did something on it and what you did: commented, reviewed, pushed and so on. Pushes to a PR's branch count as the PR. A branch with no PR gets a row of its own. Rows the day's lines already count time on are faded. That includes a ticket closed by a PR in the day, and a PR that closes a ticket in the day.
+
+Click a row to add a line for it to that day, in time order: `0937-1140 be#4133: reviewed, pushed`. With only one time, the range is left open (`0937-`) and the cursor goes where the end time goes. A branch with no PR gets its repo's name as the project, which the quick fix can turn into an alias. ↗ opens the issue, PR or branch on GitHub.
+
+- It reads your activity feed on GitHub through `gh`, so it covers every repo, not only the ones in `[prefixes]`. Repos listed under `[activity]` `exclude` in the config are left out, and the panel says how many rows that hid. It also leaves out the `/time` comments that reports post, and starred repos.
+- GitHub's feed keeps only your last 300 events, and none older than 90 days. What the server has read is kept in `activity.json` (or `ACTIVITY_FILE`), so a day stays known after it drops out of the feed. The server reads the feed when it starts, every 6 hours, and when the panel shows a day that isn't final. When part of a day is out of reach, the panel says which part.
+- A past day is final once the feed has been read an hour after the day ended, because GitHub can be late adding events. A final day is answered from `activity.json`. Other days are read again after a minute, or after 10 seconds with ↻.
+
 ## In VS Code
 
 The extension in `vscode/` shows the page in a side bar view, with an Hours icon in the activity bar. To install it, or update it after changing it:
@@ -86,14 +96,15 @@ The script needs the `code` command. If it's missing, run **Shell Command: Insta
 - **`[work]` `words`**: work that isn't a ticket or PR, like meetings. Counted as work, never reported.
 - **`[nonwork]` `words`**: projects that count as other time and are never reported.
 - **`[report]`**: the labels that make a ticket reportable, the rounding in minutes, and the decimals in `/time`. In labels, `*` matches anything, so `"wp:*"` is every label starting with `wp:`.
+- **`[activity]`** `exclude`: repos the activity panel leaves out, like `"owner/repo"`. Here too `*` matches anything, so `"owner/*"` is every repo of that owner's.
 
 A ref is `#123`, `be#123`, `owner/repo#123` or a GitHub issue or PR URL. Aliases and words are case-insensitive. If the TOML can't be read, the page keeps using the last good config and marks the tab.
 
 ## Layout
 
-- `shared/`: the parser, config, refs and report planning. Used by both the server and the page.
-- `server/`: the local server (`main.ts`), GitHub lookups and posting comments.
-- `frontend/`: the page: editors, sync, the report dialog, HTML and CSS.
+- `shared/`: the parser, config, refs, report planning and the activity panel's types. Used by both the server and the page.
+- `server/`: the local server (`main.ts`), GitHub lookups, posting comments and the activity feed.
+- `frontend/`: the page: editors, sync, the report dialog, the activity panel, HTML and CSS.
 - `vscode/`: the VS Code extension. It has its own `package.json` because VS Code requires one.
 - `test/`: tests for `shared/` and `server/`.
 
@@ -103,3 +114,4 @@ A ref is `#123`, `be#123`, `owner/repo#123` or a GitHub issue or PR URL. Aliases
 2. **Config** (done): `config.toml` with repo prefixes, aliases, non-work words and report labels. Autocomplete, squiggles for unknown names and quick fixes. Also notes and running entries.
 3. **GitHub lookups** (done) through `gh`, cached in `cache.json`. Hover shows titles, labels and whether the time is reported.
 4. **Reporting** (done): `/time` comments with a preview, updates and deletes of earlier comments, `✓` marks, and a dry run.
+5. **GitHub activity** (done): a panel with what you did on GitHub on the day at the cursor, and rows that add lines for it.

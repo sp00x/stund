@@ -1,6 +1,7 @@
 import { EditorState } from "@codemirror/state";
-import { EditorView, keymap } from "@codemirror/view";
+import { EditorView, keymap, type ViewUpdate } from "@codemirror/view";
 import { emptyConfig, readConfig, type Config } from "../shared/config.ts";
+import { activityPanel } from "./activity.ts";
 import { addListItem, addTableLine, tomlKey, type TextEdit } from "./configEdit.ts";
 import { configEditor } from "./configEditor.ts";
 import { hours, type HoursActions } from "./hours.ts";
@@ -111,12 +112,21 @@ const saveOnEdit = (file: FileName) =>
     if (u.transactions.some((tr) => tr.docChanged && !tr.annotation(fromDisk))) syncs[file].edited();
   });
 
+// The activity panel follows the hours editor once both exist.
+let onHoursUpdate = (_u: ViewUpdate) => {};
+
 const views: Record<FileName, EditorView> = {
   hours: new EditorView({
     parent: $("hours-editor"),
     state: EditorState.create({
       doc: hoursFile.text,
-      extensions: [basics(), switchKey, hours(config, actions), saveOnEdit("hours")],
+      extensions: [
+        basics(),
+        switchKey,
+        hours(config, actions),
+        saveOnEdit("hours"),
+        EditorView.updateListener.of((u) => onHoursUpdate(u)),
+      ],
     }),
   }),
   config: new EditorView({
@@ -173,6 +183,15 @@ document.querySelector(".hint")!.textContent = /Mac|iPhone|iPad/.test(navigator.
 
 const report = reportDialog(views.hours, configText);
 $("report-button").addEventListener("click", () => report.open());
+
+// ---- GitHub activity ----
+
+const activity = activityPanel(views.hours);
+onHoursUpdate = activity.update;
+$("activity-button").addEventListener("click", () => {
+  activity.toggle();
+  views[active].focus();
+});
 
 // ⌘S and Ctrl+S save now, instead of saving the page as HTML.
 addEventListener(

@@ -32,10 +32,13 @@ export const shortRef = (r: RefKey) => `${r.repo.split("/")[1] ?? r.repo}#${r.nu
  * matter, and * matches anything: "wp:*" matches every label starting "wp:".
  */
 export function reportLabel(labels: string[], reportLabels: string[]): string | null {
-  const patterns = reportLabels.map(
-    (p) => new RegExp(`^${p.split("*").map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`, "i"),
-  );
+  const patterns = reportLabels.map(wildcard);
   return labels.find((l) => patterns.some((re) => re.test(l))) ?? null;
+}
+
+/** A pattern where * matches anything, case-insensitively. */
+export function wildcard(pattern: string): RegExp {
+  return new RegExp(`^${pattern.split("*").map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`, "i");
 }
 
 /** Whether GitHub says a ticket has a report label. */

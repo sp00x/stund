@@ -16,6 +16,7 @@
       </nav>
       <div class="right">
         <span id="status"></span>
+        <button id="activity-button" class="tab" aria-pressed="false" title="What you did on GitHub on the day at the cursor">Activity</button>
         <button id="report-button" class="tab" title="Post time on tickets as /time comments">Report…</button>
       </div>
     </header>
@@ -24,10 +25,22 @@
       <button id="use-disk">Use the disk version</button>
       <button id="keep-mine">Keep mine</button>
     </div>
-    <main>
-      <div id="hours-editor" class="editor"></div>
-      <div id="config-editor" class="editor" hidden></div>
-    </main>
+    <div id="workspace">
+      <main>
+        <div id="hours-editor" class="editor"></div>
+        <div id="config-editor" class="editor" hidden></div>
+      </main>
+      <aside id="activity" aria-labelledby="activity-title" hidden>
+        <div class="a-bar">
+          <h2 id="activity-title">GitHub</h2>
+          <span id="activity-day"></span>
+          <button id="activity-refresh" type="button" title="Ask GitHub again">↻</button>
+          <button id="activity-close" type="button" title="Close">×</button>
+        </div>
+        <div id="activity-body"></div>
+        <div id="activity-foot"></div>
+      </aside>
+    </div>
     <dialog id="report" aria-labelledby="report-title">
       <div class="r-head">
         <h2 id="report-title">Report time</h2>

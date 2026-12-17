@@ -10,6 +10,7 @@ test("the default config reads cleanly", () => {
   assert.deepEqual([...config!.work], []);
   assert.deepEqual([...config!.nonwork], ["slack", "lunch", "break"]);
   assert.deepEqual(config!.report, { labels: [], roundMinutes: 5, decimals: 2 });
+  assert.deepEqual(config!.activity, { exclude: [] });
 });
 
 test("the test config adds its prefixes to the default config", () => {
@@ -84,4 +85,18 @@ test("an empty alias points at [work]; a word in two places is a warning", () =>
     ],
   );
   assert.deepEqual([...config!.work], ["møte", "x"]);
+});
+
+test("[activity] exclude takes repos and patterns, and leaves out the rest", () => {
+  const text = ["[activity]", 'exclude = ["me/notes", "Someone/*", "notes", "a/b/c"]'].join("\n");
+  const { config, problems } = readConfig(text);
+  assert.deepEqual(
+    problems.map((p) => [p.line, p.message]),
+    [
+      [1, 'exclude: "notes" isn\'t a repo like "owner/repo" or "owner/*"'],
+      [1, 'exclude: "a/b/c" isn\'t a repo like "owner/repo" or "owner/*"'],
+    ],
+  );
+  assert.deepEqual(config!.activity.exclude, ["me/notes", "Someone/*"]);
+  assert.equal(readConfig('[activity]\nexclude = "me/notes"').problems[0].message, 'exclude: expected a list like ["owner/repo", "owner/*"]');
 });

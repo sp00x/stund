@@ -9,6 +9,7 @@
 //   CONFIG_FILE=config.toml  the config
 //   CACHE_FILE=cache.json    what GitHub said about issues and PRs
 //   REPORTED_FILE=reported.json  the /time comments posted
+//   ACTIVITY_FILE=activity.json  what you did on GitHub, from your activity feed
 //   REPORT_DRY_RUN=1         only pretend to post; keeps track in reported.dry-run.json
 
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -19,7 +20,8 @@ import path from "node:path";
 import * as esbuild from "esbuild";
 import { localDate } from "../shared/parse.ts";
 import { DEFAULT_CONFIG_TEXT } from "../shared/config.ts";
-import { Github } from "./github.ts";
+import { ActivityLog, ghFeed } from "./activity.ts";
+import { Github, ghGraphql } from "./github.ts";
 import { Reporter, dryRunComments, ghComments } from "./reporter.ts";
 
 const ROOT = path.resolve(import.meta.dirname, ".."); // the repo: data files live here by default
@@ -37,6 +39,17 @@ const reportedFile = path
   .replace(/(\.json)?$/, DRY_RUN ? ".dry-run.json" : "$1"); // a dry run never touches the real record
 const reporter = new Reporter(reportedFile, github, DRY_RUN ? dryRunComments() : ghComments);
 await reporter.load();
+
+const activity = new ActivityLog(path.resolve(process.env.ACTIVITY_FILE ?? path.join(ROOT, "activity.json")), {
+  feed: ghFeed(),
+  graphql: ghGraphql,
+  github,
+  infoMaxAge: GITHUB_MAX_AGE,
+});
+await activity.load();
+// Save the feed now and then, so days are kept before they drop out of it.
+void activity.keepUp();
+setInterval(() => void activity.keepUp(), 6 * 60 * 60_000).unref();
 
 // ---- the files ----
 
@@ -267,6 +280,14 @@ async function reportApply(req: IncomingMessage, res: ServerResponse) {
   }
 }
 
+// {date: "YYYY-MM-DD", refresh?}: what you did on GitHub that day.
+async function activityDay(req: IncomingMessage, res: ServerResponse) {
+  if (!fromPage(req)) return send(res, 403, "Forbidden");
+  const body = JSON.parse(await readBody(req));
+  if (typeof body.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.date)) return send(res, 400, "Expected date: YYYY-MM-DD");
+  json(res, 200, await activity.day(body.date, !!body.refresh));
+}
+
 async function events(req: IncomingMessage, res: ServerResponse) {
   res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive" });
   for (const [name, file] of Object.entries(FILES) as [FileName, FileState][]) {
@@ -291,6 +312,7 @@ const server = createServer(async (req, res) => {
     if (pathname === "/api/github" && req.method === "POST") return await githubLookup(req, res);
     if (pathname === "/api/report/plan" && req.method === "POST") return await reportPlan(req, res);
     if (pathname === "/api/report/apply" && req.method === "POST") return await reportApply(req, res);
+    if (pathname === "/api/activity" && req.method === "POST") return await activityDay(req, res);
 
     const file = STATIC[pathname];
     if (file && req.method === "GET") return send(res, 200, await readFile(path.join(ROOT, file[0])), file[1]);
