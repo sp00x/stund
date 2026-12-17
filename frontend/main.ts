@@ -38,7 +38,8 @@ let conflicted: Sync | null = null;
 function showStatus() {
   let status = RANK[Math.max(...FILES.map((f) => RANK.indexOf(statuses[f])))];
   if (disconnected && status === "saved") status = "offline";
-  $("status").textContent = STATUS_TEXT[status];
+  $("status").querySelector(".label")!.textContent = STATUS_TEXT[status];
+  $("status").title = STATUS_TEXT[status];
   $("status").className = status;
 }
 
@@ -174,7 +175,8 @@ function show(file: FileName) {
 }
 
 for (const f of FILES) {
-  $(`tab-${f}`).textContent = names[f];
+  $(`tab-${f}`).querySelector(".label")!.textContent = names[f];
+  $(`tab-${f}`).title = names[f];
   $(`tab-${f}`).addEventListener("click", () => show(f));
 }
 document.querySelector(".hint")!.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘E switches" : "Ctrl+E switches";

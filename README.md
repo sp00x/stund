@@ -85,7 +85,7 @@ The script needs the `code` command. If it's missing, run **Shell Command: Insta
 - The view shows the page from the server, as a browser does, so the server must be running. When it isn't, the view offers to start it in a terminal. To start it, the view runs `npm start` in this folder, or in the `hours.folder` setting. `hours.url` says where the server is.
 - Changes to the page need only a server restart, not a new extension.
 - Links open in your browser. VS Code shortcuts the page doesn't use itself, like ⌘P and ⌘B, still reach VS Code.
-- For more room, drag the view to the secondary side bar or the bottom panel. Below 560px wide, the page hides line numbers and puts each day's totals on a row of their own.
+- For more room, drag the view to the secondary side bar or the bottom panel. Below 560px wide, the page hides line numbers and puts each day's totals on a row of their own. The header shows icons instead of words: hours, config, activity and report, with their names on hover. The status is hidden once saved, a grey dot while there's something to save, and a red one when the server is out of reach or the file changed on disk.
 
 ## Config
 

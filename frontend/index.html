@@ -9,15 +9,28 @@
   </head>
   <body>
     <header>
+      <!-- Narrow, as in a side bar, the buttons show only their icons, and the status only a dot. -->
       <nav>
-        <button id="tab-hours" class="tab" aria-pressed="true">hours.txt</button>
-        <button id="tab-config" class="tab" aria-pressed="false">config.toml</button>
+        <button id="tab-hours" class="tab" aria-pressed="true">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" /><path d="M8 4.5V8l2.5 1.75" /></svg>
+          <span class="label">hours.txt</span>
+        </button>
+        <button id="tab-config" class="tab" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h2.25M7.75 4.5h6.25M2 11.5h6.25M11.75 11.5H14" /><circle cx="6" cy="4.5" r="1.75" /><circle cx="10" cy="11.5" r="1.75" /></svg>
+          <span class="label">config.toml</span>
+        </button>
         <span class="hint">⌘E switches</span>
       </nav>
       <div class="right">
-        <span id="status"></span>
-        <button id="activity-button" class="tab" aria-pressed="false" title="What you did on GitHub on the day at the cursor">Activity</button>
-        <button id="report-button" class="tab" title="Post time on tickets as /time comments">Report…</button>
+        <span id="status" role="status"><span class="dot" aria-hidden="true"></span><span class="label"></span></span>
+        <button id="activity-button" class="tab" aria-pressed="false" title="What you did on GitHub on the day at the cursor">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8.5h3l1.75-4.75 3.5 8.5 1.75-3.75h3" /></svg>
+          <span class="label">Activity</span>
+        </button>
+        <button id="report-button" class="tab" title="Post time on tickets as /time comments">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75v8M5 4.75l3-3 3 3M5.75 7.25h-2.5v6.5h9.5v-6.5h-2.5" /></svg>
+          <span class="label">Report…</span>
+        </button>
       </div>
     </header>
     <div id="conflict" hidden>

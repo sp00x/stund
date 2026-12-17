@@ -110,6 +110,22 @@ nav {
   color: var(--accent);
 }
 
+/* Icons and the status dot are for narrow views; wide ones show the words. */
+.tab .icon,
+#status .dot {
+  display: none;
+}
+
+.icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 #conflict {
   display: flex;
   align-items: center;
@@ -578,8 +594,54 @@ main {
     display: none;
   }
 
+  header,
+  nav,
+  .right {
+    align-items: center;
+  }
+
   .right {
     gap: 0.4rem;
+  }
+
+  /* Icons only; their names show on hover. */
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.4rem;
+  }
+
+  .tab .label,
+  #status .label {
+    display: none;
+  }
+
+  .tab .icon {
+    display: block;
+  }
+
+  /* No word for the status: nothing once saved, a dot while editing or
+     saving, and a red one when the server is out of reach or the file
+     changed on disk. The words show on hover. */
+  #status.saved {
+    display: none;
+  }
+
+  #status .dot {
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--faint);
+  }
+
+  #status.saving .dot {
+    animation: pulse 0.8s ease-in-out infinite alternate;
+  }
+
+  #status.offline .dot,
+  #status.conflict .dot {
+    background: var(--accent);
   }
 
   .r-head,
@@ -589,5 +651,17 @@ main {
 
   #report-body {
     padding: 0.2rem 0.8rem 0.7rem;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #status.saving .dot {
+    animation: none;
   }
 }
