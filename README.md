@@ -9,6 +9,7 @@ npm run dev        # same, and rebuilds the page when its code changes (reload t
 npm test           # tests
 npm run check      # type check
 npm run vscode     # build the VS Code extension: vscode/hours.vsix
+npm run vscode:install  # build it and install it in VS Code
 ```
 
 `HOURS_FILE=/path/to/hours.txt`, `CONFIG_FILE=/path/to/config.toml` and `PORT=4317` override the defaults. Missing files are created: the hours file with today's date, the config with defaults. Before the first save each day, the previous version of each file is copied to `backups/` (e.g. `backups/hours-2026-12-16.txt`), keeping the last 30.
@@ -64,11 +65,12 @@ GitHub is asked through the `gh` CLI, so `gh auth login` must have been run. Ans
 The extension in `vscode/` shows the page in a side bar view, with an Hours icon in the activity bar. To install it, or update it after changing it:
 
 ```
-npm run vscode
-code --install-extension vscode/hours.vsix
+npm run vscode:install
 ```
 
-Then reload the VS Code window.
+Then reload the VS Code window (⌘⇧P, **Developer: Reload Window**).
+
+The script needs the `code` command. If it's missing, run **Shell Command: Install 'code' command in PATH** from VS Code's command palette. Without it, run `npm run vscode`, then in VS Code run **Extensions: Install from VSIX…** and pick `vscode/hours.vsix`.
 
 - The view shows the page from the server, as a browser does, so the server must be running. When it isn't, the view offers to start it in a terminal. To start it, the view runs `npm start` in this folder, or in the `hours.folder` setting. `hours.url` says where the server is.
 - Changes to the page need only a server restart, not a new extension.

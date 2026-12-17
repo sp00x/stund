@@ -1,7 +1,6 @@
-// Builds the extension and packages it as hours.vsix:
+// Builds the extension and packages it as hours.vsix. To build and install it:
 //
-//   npm run vscode
-//   code --install-extension vscode/hours.vsix
+//   npm run vscode:install
 
 import { execFileSync } from "node:child_process";
 import path from "node:path";

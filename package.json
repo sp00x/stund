@@ -7,7 +7,8 @@
     "dev": "node --watch server/main.ts --dev",
     "test": "node --test \"test/*.test.ts\"",
     "check": "tsc && tsc -p vscode",
-    "vscode": "node vscode/build.mts"
+    "vscode": "node vscode/build.mts",
+    "vscode:install": "npm run vscode && code --install-extension vscode/hours.vsix --force"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
