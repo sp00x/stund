@@ -346,7 +346,7 @@ const look = EditorView.theme({
   ".h-hover a::after": { content: '" ↗"', color: "var(--faint)" },
   // Narrow, as in a side bar: the day's totals go on a row of their own.
   "@media (max-width: 560px)": {
-    ".h-day::after": { float: "none", display: "block", paddingLeft: "0", fontSize: "12px", lineHeight: "1.5" },
+    ".h-day::after": { float: "none", display: "block", paddingLeft: "0", fontSize: "0.86em", lineHeight: "1.5" },
   },
 });
 

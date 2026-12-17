@@ -7,6 +7,11 @@
      Narrow views (side bar) use --text-size-narrow. */
   --text-size: 13px;
   --text-size-narrow: 11px;
+  /* The header and the report dialog follow it. The dialog keeps the
+     proportion of its original 14px to the editors' 15px; the header is 10%
+     larger than its original 13px:15px, which read too small. */
+  --ui-size: calc(var(--text-size) * 1.1);
+  --dialog-size: calc(var(--text-size) * 14 / 15);
 
   --bg: #fbfaf8;
   --fg: #1f2328;
@@ -62,7 +67,7 @@ header {
   gap: 1rem;
   padding: 0.55rem 1.25rem;
   border-bottom: 1px solid var(--border);
-  font-size: 13px;
+  font-size: var(--ui-size);
   color: var(--muted);
 }
 
@@ -97,7 +102,7 @@ nav {
 .hint {
   margin-left: 0.75rem;
   color: var(--faint);
-  font-size: 12px;
+  font-size: 0.92em;
 }
 
 #status.conflict,
@@ -112,7 +117,7 @@ nav {
   padding: 0.6rem 1.25rem;
   background: color-mix(in srgb, var(--accent) 14%, var(--bg));
   border-bottom: 1px solid var(--border);
-  font-size: 14px;
+  font-size: var(--dialog-size);
 }
 
 #conflict[hidden] {
@@ -159,14 +164,14 @@ main {
 /* ---- the report dialog ---- */
 
 #report {
-  width: min(680px, calc(100vw - 2rem));
+  width: min(48em, calc(100vw - 2rem));
   max-height: min(80vh, 900px);
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg);
   color: var(--fg);
-  font-size: 14px;
+  font-size: var(--dialog-size);
   box-shadow: 0 12px 40px rgb(0 0 0 / 0.18);
 }
 
@@ -193,13 +198,13 @@ main {
 
 .r-head h2 {
   margin: 0;
-  font-size: 15px;
+  font-size: 1.07em;
   font-weight: 600;
 }
 
 #report-mode {
   color: var(--accent);
-  font-size: 13px;
+  font-size: 0.93em;
 }
 
 #report-body {
@@ -216,7 +221,7 @@ main {
 #report-summary {
   flex: 1;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.93em;
 }
 
 .r-foot button {
@@ -246,7 +251,7 @@ main {
 
 .r-day h3 {
   margin: 1rem 0 0.3rem;
-  font-size: 12px;
+  font-size: 0.86em;
   font-weight: 600;
   color: var(--muted);
   font-family: var(--mono);
@@ -302,7 +307,10 @@ main {
 .r-action code,
 .r-sources code {
   font-family: var(--mono);
-  font-size: 13px;
+}
+
+.r-action code {
+  font-size: 0.93em;
 }
 
 .r-action a,
@@ -315,7 +323,7 @@ main {
   margin: 0.25rem 0 0;
   padding: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.93em;
 }
 
 .r-sources li {
@@ -342,7 +350,7 @@ main {
 
 .r-result {
   margin-top: 0.25rem;
-  font-size: 13px;
+  font-size: 0.93em;
   color: var(--muted);
 }
 
