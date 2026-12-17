@@ -34,7 +34,7 @@ npm run vscode:install  # build it and install it in VS Code
 - A range without an end, like `1230-`, is running if the date is today: it counts until now and isn't final. On other days it's an error.
 - Lines starting with `#` are notes, shown grey and ignored.
 
-The page shows a duration on each entry. Each date line shows the day's work and other (non-work) time and its time span. When a line has several projects, its time is split evenly between them. The page flags lines it can't read, overlapping ranges, gaps between ranges and unknown projects.
+The page shows a duration on each entry. Each date line shows the day's work and other (non-work) time and its time span. When a line has several projects, its time is split evenly between them. A thin green bar at the left of an entry means some of its time goes to a ticket with a report label, so a report includes it. Once the line has its `✓`, the bar fades. The page flags lines it can't read, overlapping ranges, gaps between ranges and unknown projects.
 
 Autocomplete offers aliases, refs used before, work and non-work words, and repo prefixes, for the project words only. At the start of a line, or after the dash, it offers the current time. Quick fixes on the squiggles:
 - An unknown project can be added as an alias, a work word or a non-work word.

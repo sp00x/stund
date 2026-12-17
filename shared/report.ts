@@ -14,7 +14,7 @@
 import type { Config } from "./config.ts";
 import type { Parsed } from "./parse.ts";
 import type { Resolution } from "./refs.ts";
-import { NOT_FOUND, refKey, reportLabel, ticketsOf, type GithubInfo, type RefKey } from "./tickets.ts";
+import { NOT_FOUND, hasReportLabel, refKey, ticketsOf, type GithubInfo, type RefKey } from "./tickets.ts";
 
 /** A /time comment this tool has posted. */
 export interface ReportRecord {
@@ -95,10 +95,7 @@ export function planReport(input: {
     unsure.get(date)!.set(refKey(r), { repo: r.repo, number: r.number });
     return false;
   };
-  const reportable = (t: RefKey) => {
-    const i = info.get(refKey(t));
-    return !!(i?.found && reportLabel(i.labels, config.report.labels));
-  };
+  const reportable = (t: RefKey) => hasReportLabel(t, info, config.report.labels);
   const recordById = new Map(records.map((r) => [recordId(r), r]));
 
   for (const day of parsed.days) {

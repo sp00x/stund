@@ -38,6 +38,12 @@ export function reportLabel(labels: string[], reportLabels: string[]): string | 
   return labels.find((l) => patterns.some((re) => re.test(l))) ?? null;
 }
 
+/** Whether GitHub says a ticket has a report label. */
+export function hasReportLabel(ticket: RefKey, info: Map<string, GithubInfo>, reportLabels: string[]): boolean {
+  const i = info.get(refKey(ticket));
+  return !!(i?.found && reportLabel(i.labels, reportLabels));
+}
+
 /**
  * The tickets a ref's time goes to: an issue is its own ticket, a PR goes to
  * the tickets it closes. Null while GitHub hasn't answered.

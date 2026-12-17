@@ -9,7 +9,7 @@ import { autocompletion } from "@codemirror/autocomplete";
 import type { Config } from "../shared/config.ts";
 import { formatClock, formatMinutes, localDate, minutesNow, weekday, type Day, type Fix, type Issue } from "../shared/parse.ts";
 import { formatTarget, githubUrl, isNonwork, isWorkWord, type Target } from "../shared/refs.ts";
-import { refKey, reportLabel, shortRef, type GithubInfo, type RefKey } from "../shared/tickets.ts";
+import { hasReportLabel, refKey, reportLabel, shortRef, ticketsOf, type GithubInfo, type RefKey } from "../shared/tickets.ts";
 import { hoursCompletions } from "./complete.ts";
 import { githubLookups } from "./github.ts";
 import { buildModel, model, tick, type Model } from "./model.ts";
@@ -50,6 +50,18 @@ function dayLabel(day: Day, m: Model): string {
     .join("  ·  ");
 }
 
+// Whether some of an entry's time goes to a ticket with a report label, as far as GitHub has said.
+function toReport(line: number, m: Model): boolean {
+  const { info } = m.github;
+  return (m.resolution.refs.get(line) ?? []).some((r) =>
+    r.targets.some(
+      (t) =>
+        t.kind === "github" &&
+        (ticketsOf(t, info) ?? []).some((ticket) => hasReportLabel(ticket, info, m.config.report.labels)),
+    ),
+  );
+}
+
 function decorate(view: EditorView): DecorationSet {
   const m = view.state.field(model);
   const doc = view.state.doc;
@@ -72,9 +84,10 @@ function decorate(view: EditorView): DecorationSet {
         );
       } else if (pl.kind === "entry" && pl.entry.minutes !== null) {
         const e = pl.entry;
+        const cls = [e.open && "h-running", toReport(e.line, m) && (e.reported ? "h-to-report h-sent" : "h-to-report")];
         out.push(
           Decoration.line({
-            class: e.open ? "h-running" : "",
+            class: cls.filter(Boolean).join(" "),
             attributes: { "data-dur": formatMinutes(e.minutes!) + (e.open ? " so far" : "") },
           }).range(line.from),
         );
@@ -323,6 +336,9 @@ const look = EditorView.theme({
   ".cm-line[data-dur], .h-day": { display: "flow-root" },
   ".cm-line[data-dur]::after": { content: "attr(data-dur)", color: "var(--faint)" },
   ".h-running.cm-line[data-dur]::after": { color: "var(--accent)" },
+  // Time that goes to a ticket with a report label: a thin bar at the left, faint once it's ✓.
+  ".h-to-report": { boxShadow: "inset 2px 0 0 color-mix(in srgb, var(--ok) 70%, transparent)" },
+  ".h-to-report.h-sent": { boxShadow: "inset 2px 0 0 color-mix(in srgb, var(--ok) 25%, transparent)" },
   ".h-day": { fontWeight: "600" },
   ".h-day::after": { content: "attr(data-total)", color: "var(--muted)", fontWeight: "400" },
   ".h-today .h-date": { color: "var(--accent)" },
