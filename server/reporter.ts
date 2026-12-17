@@ -4,7 +4,7 @@
 import { execFile } from "node:child_process";
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { readConfig } from "../shared/config.ts";
-import { localDate, parse } from "../shared/parse.ts";
+import { localDate, minutesNow, parse } from "../shared/parse.ts";
 import { isKnownWord, resolveAll } from "../shared/refs.ts";
 import { planReport, recordId, timeComment, type Action, type Plan, type PlanItem, type ReportRecord } from "../shared/report.ts";
 import { refKey, type GithubInfo, type RefKey } from "../shared/tickets.ts";
@@ -183,12 +183,15 @@ export class Reporter {
   private async compute(hours: string, configText: string, recentMaxAge: number): Promise<Plan> {
     const { config } = readConfig(configText);
     if (!config) throw new Error("config.toml can't be read. Fix it first.");
-    const parsed = parse(hours, { isKnown: isKnownWord(config) });
+    // Read the hours by the reporter's clock, so which entry is still open
+    // agrees with the window below.
+    const now = this.now();
+    const parsed = parse(hours, { today: localDate(new Date(now)), now: minutesNow(new Date(now)), isKnown: isKnownWord(config) });
     const resolution = resolveAll(parsed, config);
 
     // Refs on recent lines not yet reported are looked up afresh: labels and
     // closing refs may have changed. Others come from the cache when there.
-    const since = localDate(new Date(this.now() - RECENT_DAYS * 24 * 60 * 60 * 1000));
+    const since = localDate(new Date(now - RECENT_DAYS * 24 * 60 * 60 * 1000));
     const fresh: RefKey[] = [];
     const cached: RefKey[] = [...this.records.values()].map(({ repo, number }) => ({ repo, number }));
     for (const day of parsed.days) {
