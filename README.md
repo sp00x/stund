@@ -1,4 +1,4 @@
-# Hours
+# Stund - hour tracking with a pretentious nordic sounding name
 
 A text file of hours, with a local web page to edit it and its config. The page saves as you type.
 
