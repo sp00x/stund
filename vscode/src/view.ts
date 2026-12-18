@@ -1,9 +1,9 @@
-// The view's own page, which frames the hours page. No VS Code imports, so it
+// The view's own page, which frames the stund page. No VS Code imports, so it
 // can be tried in a browser.
 
 const randomNonce = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
-/** The view's page: the hours page in a frame, or a note while the server is down. */
+/** The view's page: the stund page in a frame, or a note while the server is down. */
 export function viewHtml({ url, origin }: { url: string; origin: string }, nonce = randomNonce()): string {
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   return `<!DOCTYPE html>
@@ -23,10 +23,10 @@ export function viewHtml({ url, origin }: { url: string; origin: string }, nonce
 </head>
 <body>
 <div id="down" hidden>
-  <p>The hours server isn't running at <code>${esc(url)}</code>.</p>
+  <p>The stund server isn't running at <code>${esc(url)}</code>.</p>
   <p><button id="start">Start server</button></p>
 </div>
-<iframe id="page" hidden title="Hours" allow="focus-without-user-activation; clipboard-read; clipboard-write"></iframe>
+<iframe id="page" hidden title="Stund" allow="focus-without-user-activation; clipboard-read; clipboard-write"></iframe>
 <script nonce="${nonce}">
   const vscode = acquireVsCodeApi();
   const PAGE = ${JSON.stringify(url)};

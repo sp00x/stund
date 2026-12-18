@@ -1,5 +1,5 @@
 {
-  "name": "bergen-hours",
+  "name": "stund",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "test": "node --test \"test/*.test.ts\"",
     "check": "tsc && tsc -p vscode",
     "vscode": "node vscode/build.mts",
-    "vscode:install": "npm run vscode && code --install-extension vscode/hours.vsix --force"
+    "vscode:install": "npm run vscode && code --install-extension vscode/stund.vsix --force"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

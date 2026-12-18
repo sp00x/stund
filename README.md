@@ -8,7 +8,7 @@ npm start          # http://localhost:4317
 npm run dev        # same, and rebuilds the page when its code changes (reload the tab)
 npm test           # tests
 npm run check      # type check
-npm run vscode     # build the VS Code extension: vscode/hours.vsix
+npm run vscode     # build the VS Code extension: vscode/stund.vsix
 npm run vscode:install  # build it and install it in VS Code
 ```
 
@@ -72,7 +72,7 @@ Click a row to add a line for it to that day, in time order: `0937-1140 be#4133:
 
 ## In VS Code
 
-The extension in `vscode/` shows the page in a side bar view, with an Hours icon in the activity bar. To install it, or update it after changing it:
+The extension in `vscode/` shows the page in a side bar view, with a Stund icon in the activity bar. To install it, or update it after changing it:
 
 ```
 npm run vscode:install
@@ -80,9 +80,9 @@ npm run vscode:install
 
 Then reload the VS Code window (⌘⇧P, **Developer: Reload Window**).
 
-The script needs the `code` command. If it's missing, run **Shell Command: Install 'code' command in PATH** from VS Code's command palette. Without it, run `npm run vscode`, then in VS Code run **Extensions: Install from VSIX…** and pick `vscode/hours.vsix`.
+The script needs the `code` command. If it's missing, run **Shell Command: Install 'code' command in PATH** from VS Code's command palette. Without it, run `npm run vscode`, then in VS Code run **Extensions: Install from VSIX…** and pick `vscode/stund.vsix`.
 
-- The view shows the page from the server, as a browser does, so the server must be running. When it isn't, the view offers to start it in a terminal. To start it, the view runs `npm start` in this folder, or in the `hours.folder` setting. `hours.url` says where the server is.
+- The view shows the page from the server, as a browser does, so the server must be running. When it isn't, the view offers to start it in a terminal. To start it, the view runs `npm start` in this folder, or in the `stund.folder` setting. `stund.url` says where the server is.
 - Changes to the page need only a server restart, not a new extension.
 - Links open in your browser. VS Code shortcuts the page doesn't use itself, like ⌘P and ⌘B, still reach VS Code.
 - For more room, drag the view to the secondary side bar or the bottom panel. Below 560px wide, the page hides line numbers and puts each day's totals on a row of their own. The header shows icons instead of words: hours, config, activity and report, with their names on hover. The status is hidden once saved, a grey dot while there's something to save, and a red one when the server is out of reach or the file changed on disk.

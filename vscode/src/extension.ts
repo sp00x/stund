@@ -1,19 +1,19 @@
-// Shows the hours page in a side bar view. The page itself comes from the
-// hours server, as in a browser; this only frames it, and starts the server
+// Shows the stund page in a side bar view. The page itself comes from the
+// stund server, as in a browser; this only frames it, and starts the server
 // on request.
 
 import * as vscode from "vscode";
 import { viewHtml } from "./view.ts";
 
-declare const HOURS_FOLDER: string; // the repo this was built from, set by build.ts
+declare const STUND_FOLDER: string; // the repo this was built from, set by build.ts
 
-const TERMINAL = "Hours server";
+const TERMINAL = "Stund server";
 const RECHECK = 2000;
 
 function settings() {
-  const config = vscode.workspace.getConfiguration("hours");
+  const config = vscode.workspace.getConfiguration("stund");
   const url = new URL(config.get<string>("url") || "http://localhost:4317");
-  return { url: url.href, origin: url.origin, folder: config.get<string>("folder") || HOURS_FOLDER };
+  return { url: url.href, origin: url.origin, folder: config.get<string>("folder") || STUND_FOLDER };
 }
 
 async function serverIsUp(url: string): Promise<boolean> {
@@ -32,7 +32,7 @@ function startServer() {
   terminal.show(true);
 }
 
-class HoursView implements vscode.WebviewViewProvider {
+class StundView implements vscode.WebviewViewProvider {
   private view: vscode.WebviewView | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -80,14 +80,14 @@ class HoursView implements vscode.WebviewViewProvider {
 }
 
 export function activate(context: vscode.ExtensionContext) {
-  const view = new HoursView();
+  const view = new StundView();
   context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider("hours.page", view, { webviewOptions: { retainContextWhenHidden: true } }),
-    vscode.commands.registerCommand("hours.reload", () => view.reload()),
-    vscode.commands.registerCommand("hours.openInBrowser", () => vscode.env.openExternal(vscode.Uri.parse(settings().url))),
-    vscode.commands.registerCommand("hours.startServer", startServer),
+    vscode.window.registerWebviewViewProvider("stund.page", view, { webviewOptions: { retainContextWhenHidden: true } }),
+    vscode.commands.registerCommand("stund.reload", () => view.reload()),
+    vscode.commands.registerCommand("stund.openInBrowser", () => vscode.env.openExternal(vscode.Uri.parse(settings().url))),
+    vscode.commands.registerCommand("stund.startServer", startServer),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration("hours")) view.render();
+      if (e.affectsConfiguration("stund")) view.render();
     }),
   );
 }

@@ -1,4 +1,4 @@
-// Builds the extension and packages it as hours.vsix. To build and install it:
+// Builds the extension and packages it as stund.vsix. To build and install it:
 //
 //   npm run vscode:install
 
@@ -17,12 +17,12 @@ await esbuild.build({
   format: "cjs",
   target: "node20",
   external: ["vscode"],
-  define: { HOURS_FOLDER: JSON.stringify(repo) }, // where Start Server runs npm start
+  define: { STUND_FOLDER: JSON.stringify(repo) }, // where Start Server runs npm start
   logLevel: "warning",
 });
 
 execFileSync(
   path.join(repo, "node_modules/.bin/vsce"),
-  ["package", "--no-dependencies", "--skip-license", "--allow-missing-repository", "--out", "hours.vsix"],
+  ["package", "--no-dependencies", "--skip-license", "--allow-missing-repository", "--out", "stund.vsix"],
   { cwd: here, stdio: "inherit" },
 );

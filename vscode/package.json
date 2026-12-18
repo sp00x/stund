@@ -1,7 +1,7 @@
 {
-  "name": "hours",
-  "displayName": "Hours",
-  "description": "The hours page in a VS Code side bar view.",
+  "name": "stund",
+  "displayName": "Stund",
+  "description": "The stund page in a VS Code side bar view.",
   "publisher": "local",
   "version": "0.0.1",
   "license": "UNLICENSED",
@@ -14,66 +14,66 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "hours",
-          "title": "Hours",
-          "icon": "media/hours.svg"
+          "id": "stund",
+          "title": "Stund",
+          "icon": "media/stund.svg"
         }
       ]
     },
     "views": {
-      "hours": [
+      "stund": [
         {
           "type": "webview",
-          "id": "hours.page",
-          "name": "Hours"
+          "id": "stund.page",
+          "name": "Stund"
         }
       ]
     },
     "commands": [
       {
-        "command": "hours.reload",
+        "command": "stund.reload",
         "title": "Reload",
-        "category": "Hours",
+        "category": "Stund",
         "icon": "$(refresh)"
       },
       {
-        "command": "hours.openInBrowser",
+        "command": "stund.openInBrowser",
         "title": "Open in Browser",
-        "category": "Hours",
+        "category": "Stund",
         "icon": "$(link-external)"
       },
       {
-        "command": "hours.startServer",
+        "command": "stund.startServer",
         "title": "Start Server",
-        "category": "Hours"
+        "category": "Stund"
       }
     ],
     "menus": {
       "view/title": [
         {
-          "command": "hours.reload",
-          "when": "view == hours.page",
+          "command": "stund.reload",
+          "when": "view == stund.page",
           "group": "navigation"
         },
         {
-          "command": "hours.openInBrowser",
-          "when": "view == hours.page",
+          "command": "stund.openInBrowser",
+          "when": "view == stund.page",
           "group": "navigation"
         }
       ]
     },
     "configuration": {
-      "title": "Hours",
+      "title": "Stund",
       "properties": {
-        "hours.url": {
+        "stund.url": {
           "type": "string",
           "default": "http://localhost:4317",
-          "description": "Where the hours server runs."
+          "description": "Where the stund server runs."
         },
-        "hours.folder": {
+        "stund.folder": {
           "type": "string",
           "default": "",
-          "description": "The hours repo, where Start Server runs npm start. Empty means the folder the extension was built from."
+          "description": "The stund repo, where Start Server runs npm start. Empty means the folder the extension was built from."
         }
       }
     }
