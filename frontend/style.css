@@ -5,7 +5,7 @@
 
   /* The editors' text. Change it and reload the page: no restart needed.
      Narrow views (side bar) use --text-size-narrow. */
-  --text-size: 13px;
+  --text-size: 11px;
   --text-size-narrow: 11px;
   /* The header and the report dialog follow it. The dialog keeps the
      proportion of its original 14px to the editors' 15px; the header is 10%
